@@ -7,9 +7,11 @@ import static org.junit.Assert.assertTrue;
 import android.app.Application;
 import android.content.Context;
 import android.content.res.Configuration;
-import android.view.View;
+import android.widget.ListView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.appcompat.widget.Toolbar;
 import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
@@ -19,6 +21,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowLooper;
 
 import java.util.concurrent.atomic.AtomicReference;
@@ -40,7 +43,7 @@ public class AppearanceTest {
     }
 
     @Test
-    public void matchesTheDeviceByDefault() {
+    public void followsTheSystemByDefault() {
         assertEquals(Appearance.AUTO, Appearance.saved(app));
         assertEquals(CustomTabsIntent.COLOR_SCHEME_SYSTEM, Appearance.customTabsColorScheme(app));
     }
@@ -58,15 +61,25 @@ public class AppearanceTest {
     }
 
     @Test
-    public void unknownSavedValueFallsBackToMatchDevice() {
+    public void unknownSavedValueFallsBackToSystemDefault() {
         app.getSharedPreferences("scout", Context.MODE_PRIVATE).edit().putInt("appearance", 99).commit();
         assertEquals(Appearance.AUTO, Appearance.saved(app));
     }
 
     @Test
-    public void menuItemsAndModesMatch() {
-        for (int mode : new int[] {Appearance.AUTO, Appearance.LIGHT, Appearance.DARK}) {
-            assertEquals(mode, Appearance.modeFor(Appearance.menuItem(mode)));
+    public void themeDialogOffersTheThreeChoicesWithTheSavedOneTicked() {
+        Appearance.choose(app, Appearance.LIGHT);
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            scenario.onActivity(activity -> {
+                Toolbar toolbar = activity.findViewById(R.id.toolbar);
+                assertTrue(toolbar.getMenu().performIdentifierAction(R.id.menu_theme, 0));
+                ShadowLooper.idleMainLooper();
+                AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+                ListView list = dialog.getListView();
+                assertEquals(3, list.getCount());
+                assertEquals("System default", String.valueOf(list.getItemAtPosition(0)));
+                assertEquals(1, list.getCheckedItemPosition());
+            });
         }
     }
 
@@ -85,19 +98,17 @@ public class AppearanceTest {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             scenario.onActivity(activity -> {
                 assertFalse(isNight(activity));
-                assertEquals("Appearance: Match device", description(activity));
                 activity.chooseAppearance(Appearance.DARK);
             });
             ShadowLooper.idleMainLooper();
             scenario.onActivity(activity -> {
                 assertTrue(isNight(activity));
-                assertEquals("Appearance: Dark", description(activity));
             });
         }
     }
 
     @Test
-    public void choiceWithTheSameColoursJustUpdatesTheButton() {
+    public void choiceWithTheSameColoursDoesNotRebuildTheScreen() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             AtomicReference<MainActivity> before = new AtomicReference<>();
             scenario.onActivity(activity -> {
@@ -108,7 +119,7 @@ public class AppearanceTest {
             ShadowLooper.idleMainLooper();
             scenario.onActivity(activity -> {
                 assertTrue("not rebuilt", activity == before.get());
-                assertEquals("Appearance: Light", description(activity));
+                assertEquals(Appearance.LIGHT, Appearance.saved(activity));
             });
         }
     }
@@ -116,10 +127,5 @@ public class AppearanceTest {
     private static boolean isNight(MainActivity activity) {
         return (activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-    }
-
-    private static String description(MainActivity activity) {
-        View button = activity.findViewById(R.id.appearance);
-        return String.valueOf(button.getContentDescription());
     }
 }

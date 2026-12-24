@@ -1,21 +1,21 @@
 package com.ninpo.scout;
 
+import android.app.UiModeManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.os.Build;
 
-import androidx.annotation.DrawableRes;
-import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.browser.customtabs.CustomTabsIntent;
 
 /**
- * The Appearance setting: match the device (the default), always light, or always
- * dark. AppCompat applies the mode but forgets it when the app closes, so the
- * choice is saved here and re-applied by {@link ScoutApp} on every launch.
+ * The Theme setting: System default (the default), Light or Dark. AppCompat
+ * applies the mode but forgets it when the app closes, so the choice is saved
+ * here and re-applied by {@link ScoutApp} on every launch.
  */
 final class Appearance {
 
@@ -40,7 +40,21 @@ final class Appearance {
     /** Saves and applies a choice. Open screens are recreated if the colours change. */
     static void choose(@NonNull Context context, int mode) {
         prefs(context).edit().putInt(KEY, mode).apply();
+        tellSystem(context, mode);
         AppCompatDelegate.setDefaultNightMode(mode);
+    }
+
+    /**
+     * Android 12 and later draw the launch splash screen before the app runs, so
+     * they are told the choice too, or a Dark choice would open on a light splash.
+     */
+    private static void tellSystem(Context context, int mode) {
+        if (Build.VERSION.SDK_INT < 31) return;
+        UiModeManager uiMode = context.getSystemService(UiModeManager.class);
+        if (uiMode == null) return;
+        uiMode.setApplicationNightMode(mode == DARK ? UiModeManager.MODE_NIGHT_YES
+                : mode == LIGHT ? UiModeManager.MODE_NIGHT_NO
+                : UiModeManager.MODE_NIGHT_AUTO);
     }
 
     /** Whether a mode would show dark colours on this device right now. */
@@ -63,31 +77,14 @@ final class Appearance {
         }
     }
 
-    @DrawableRes
-    static int icon(int mode) {
-        if (mode == LIGHT) return R.drawable.ic_theme_light;
-        if (mode == DARK) return R.drawable.ic_theme_dark;
-        return R.drawable.ic_theme_auto;
-    }
+    /** The choices in the Theme dialog, in order. */
+    static final int[] MODES = {AUTO, LIGHT, DARK};
 
     @StringRes
     static int label(int mode) {
-        if (mode == LIGHT) return R.string.appearance_light;
-        if (mode == DARK) return R.string.appearance_dark;
-        return R.string.appearance_auto;
-    }
-
-    @IdRes
-    static int menuItem(int mode) {
-        if (mode == LIGHT) return R.id.appearance_light;
-        if (mode == DARK) return R.id.appearance_dark;
-        return R.id.appearance_auto;
-    }
-
-    static int modeFor(@IdRes int menuItem) {
-        if (menuItem == R.id.appearance_light) return LIGHT;
-        if (menuItem == R.id.appearance_dark) return DARK;
-        return AUTO;
+        if (mode == LIGHT) return R.string.theme_light;
+        if (mode == DARK) return R.string.theme_dark;
+        return R.string.theme_system;
     }
 
     private static SharedPreferences prefs(Context context) {

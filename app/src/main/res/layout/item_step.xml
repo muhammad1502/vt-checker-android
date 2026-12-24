@@ -1,46 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One numbered step in "Use it in any app". Read by TalkBack as a single item. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.listitem.ListItemLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:focusable="true"
-    android:orientation="horizontal"
-    android:paddingTop="@dimen/row_padding_v"
-    android:paddingBottom="@dimen/row_padding_v"
-    android:screenReaderFocusable="true"
-    tools:targetApi="28">
+    android:layout_height="wrap_content">
 
-    <TextView
-        android:id="@+id/step_number"
-        style="@style/Scout.Text.Badge"
-        android:layout_width="@dimen/badge_size"
-        android:layout_height="@dimen/badge_size"
-        android:background="@drawable/bg_badge"
-        android:gravity="center"
-        tools:text="1" />
+    <com.google.android.material.listitem.ListItemCardView
+        style="@style/Widget.Scout.Row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingTop="4dp">
-
-        <TextView
-            android:id="@+id/step_title"
-            style="@style/Scout.Text.RowTitle"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:text="Select the text" />
+            android:minHeight="@dimen/row_min_height"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/row_padding_h"
+            android:paddingTop="@dimen/row_padding_v"
+            android:paddingEnd="@dimen/row_padding_h"
+            android:paddingBottom="@dimen/row_padding_v"
+            android:screenReaderFocusable="true"
+            tools:targetApi="28">
 
-        <TextView
-            android:id="@+id/step_body"
-            style="@style/Scout.Text.Footnote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            tools:text="Long-press a link, domain, IP address or file hash." />
-    </LinearLayout>
-</LinearLayout>
+            <TextView
+                android:id="@+id/step_number"
+                style="@style/Scout.Text.Badge"
+                android:layout_width="@dimen/badge_size"
+                android:layout_height="@dimen/badge_size"
+                android:background="@drawable/bg_badge"
+                android:gravity="center"
+                tools:text="1" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingTop="2dp">
+
+                <TextView
+                    android:id="@+id/step_title"
+                    style="@style/Scout.Text.RowTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    tools:text="Select the text" />
+
+                <TextView
+                    android:id="@+id/step_body"
+                    style="@style/Scout.Text.RowMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    tools:text="Long-press a link, domain, IP address or file hash." />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.listitem.ListItemCardView>
+</com.google.android.material.listitem.ListItemLayout>

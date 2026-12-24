@@ -7,7 +7,6 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.EditText;
 
 import androidx.core.content.ContextCompat;
@@ -108,7 +107,7 @@ public class ScreenshotTest {
         captureHome("home-tablet", null);
     }
 
-    // Light device, Appearance set to Dark: the app must render dark anyway.
+    // Light device, Theme set to Dark: the app must render dark anyway.
     @Test
     public void homeChosenDarkOnALightDevice() throws IOException {
         Appearance.choose(ApplicationProvider.getApplicationContext(), Appearance.DARK);
@@ -120,24 +119,38 @@ public class ScreenshotTest {
     }
 
     @Test
-    public void appearanceMenu() throws IOException {
+    public void themeDialog() throws IOException {
         MainActivity activity = open(Robolectric.buildActivity(MainActivity.class));
-        activity.findViewById(R.id.appearance).performClick();
+        ((androidx.appcompat.widget.Toolbar) activity.findViewById(R.id.toolbar))
+                .getMenu().performIdentifierAction(R.id.menu_theme, 0);
         ShadowLooper.idleMainLooper();
-        android.widget.PopupWindow popup = org.robolectric.Shadows
-                .shadowOf(RuntimeEnvironment.getApplication()).getLatestPopupWindow();
-        save(popup.getContentView(), "menu-appearance-light", 0xFFFFFFFF);
+        save(ShadowDialog.getLatestDialog().getWindow().getDecorView(), "dialog-theme-light", 0xFF8E8E93);
+    }
+
+    /** Scrolled down: the large title has shrunk into the top app bar, which has lifted. */
+    @Test
+    public void homeScrolled() throws IOException {
+        MainActivity activity = open(Robolectric.buildActivity(MainActivity.class));
+        ((com.google.android.material.appbar.AppBarLayout) activity.findViewById(R.id.app_bar)).setExpanded(false, false);
+        activity.findViewById(R.id.scroll).scrollTo(0, 10_000);
+        ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+        save(activity.getWindow().getDecorView(), "home-scrolled-screen", ContextCompat.getColor(activity, R.color.bg));
     }
 
     @Test
-    public void detailsSheetLight() throws IOException {
-        captureSheet("sheet-details-light");
+    public void formatsSheetLight() throws IOException {
+        captureSheet("sheet-formats-light", DetailsSheet.FORMATS);
     }
 
     @Test
     @Config(qualifiers = "+night")
-    public void detailsSheetDark() throws IOException {
-        captureSheet("sheet-details-dark");
+    public void privacySheetDark() throws IOException {
+        captureSheet("sheet-privacy-dark", DetailsSheet.PRIVACY);
+    }
+
+    @Test
+    public void aboutSheetLight() throws IOException {
+        captureSheet("sheet-about-light", DetailsSheet.ABOUT);
     }
 
     @Test
@@ -170,20 +183,13 @@ public class ScreenshotTest {
         int bg = ContextCompat.getColor(activity, R.color.bg);
         save(root, name + "-screen", bg);
 
-        // The whole scrolling page, with every card in its settled position.
-        ViewGroup content = activity.findViewById(R.id.content);
-        for (int i = 0; i < content.getChildCount(); i++) {
-            View child = content.getChildAt(i);
-            child.setTranslationY(0);
-            child.setScaleX(1);
-            child.setScaleY(1);
-        }
-        save(content, name + "-page", bg);
+        // The whole scrolling page.
+        save(activity.findViewById(R.id.content), name + "-page", bg);
     }
 
-    private static void captureSheet(String name) throws IOException {
+    private static void captureSheet(String name, int topic) throws IOException {
         MainActivity activity = open(Robolectric.buildActivity(MainActivity.class));
-        activity.findViewById(R.id.more_details).performClick();
+        DetailsSheet.show(activity.getSupportFragmentManager(), topic);
         // Let the fragment attach and the sheet finish sliding up.
         ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
         Dialog dialog = ShadowDialog.getLatestDialog();

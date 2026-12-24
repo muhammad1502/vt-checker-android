@@ -1,28 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A name and meta line in a list card, read by TalkBack as a single item. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  A row in a grouped list: optional icon, a title, an optional second line and,
+  for rows that open something, a chevron or an open-in-new arrow at the end.
+  Read by TalkBack as a single item.
+-->
+<com.google.android.material.listitem.ListItemLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:focusable="true"
-    android:orientation="vertical"
-    android:paddingTop="@dimen/row_padding_v"
-    android:paddingBottom="@dimen/row_padding_v"
-    android:screenReaderFocusable="true"
-    tools:targetApi="28">
+    android:layout_height="wrap_content">
 
-    <TextView
-        android:id="@+id/row_title"
-        style="@style/Scout.Text.RowTitle"
+    <com.google.android.material.listitem.ListItemCardView
+        android:id="@+id/row_card"
+        style="@style/Widget.Scout.Row"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        tools:text="IP addresses" />
+        android:layout_height="wrap_content">
 
-    <TextView
-        android:id="@+id/row_meta"
-        style="@style/Scout.Text.Footnote"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        tools:text="IPv4 and IPv6" />
-</LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/row_min_height"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/row_padding_h"
+            android:paddingTop="@dimen/row_padding_v"
+            android:paddingEnd="@dimen/row_padding_h"
+            android:paddingBottom="@dimen/row_padding_v"
+            android:screenReaderFocusable="true"
+            tools:targetApi="28">
+
+            <ImageView
+                android:id="@+id/row_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="16dp"
+                android:importantForAccessibility="no"
+                android:visibility="gone"
+                app:tint="@color/text_2" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/row_title"
+                    style="@style/Scout.Text.RowTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    tools:text="IP addresses" />
+
+                <TextView
+                    android:id="@+id/row_meta"
+                    style="@style/Scout.Text.RowMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:visibility="gone"
+                    tools:text="IPv4 and IPv6"
+                    tools:visibility="visible" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/row_end"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="16dp"
+                android:importantForAccessibility="no"
+                android:visibility="gone"
+                app:tint="@color/text_2" />
+        </LinearLayout>
+    </com.google.android.material.listitem.ListItemCardView>
+</com.google.android.material.listitem.ListItemLayout>

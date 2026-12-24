@@ -95,6 +95,11 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.browser)
+    // Springs (Springs.java). Material already depends on it; named here because the app uses it directly.
+    implementation(libs.dynamicanimation)
+    // Installs the startup profile (src/main/baseline-prof.txt plus the libraries' own) on
+    // phones that get the APK from GitHub, where Google Play's cloud profiles never arrive.
+    implementation(libs.profileinstaller)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

@@ -1,20 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  The home screen, laid out like a native settings-style screen: a large title
+  that shrinks into the top app bar as the page scrolls (Material 3's large top
+  app bar, iOS's large title), then the check field and grouped rows.
+-->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity"
-    tools:ignore="MergeRootFrame">
-    <!-- A real root (not <merge>) so the window insets listener has its own view. -->
+    tools:context=".MainActivity">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bg"
+        android:fitsSystemWindows="true"
+        app:liftOnScroll="true"
+        app:liftOnScrollColor="@color/panel_bg"
+        app:liftOnScrollTargetViewId="@id/scroll">
+
+        <com.google.android.material.appbar.CollapsingToolbarLayout
+            android:id="@+id/collapsing"
+            style="?attr/collapsingToolbarLayoutLargeStyle"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/collapsingToolbarLayoutLargeSize"
+            android:fitsSystemWindows="true"
+            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
+            app:title="@string/app_name">
+
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:elevation="0dp"
+                app:layout_collapseMode="pin"
+                app:menu="@menu/main" />
+        </com.google.android.material.appbar.CollapsingToolbarLayout>
+    </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:fillViewport="true">
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <com.ninpo.scout.ContentColumn
             android:id="@+id/content"
@@ -22,181 +54,89 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:paddingStart="@dimen/gutter"
-            android:paddingTop="48dp"
+            android:paddingTop="8dp"
             android:paddingEnd="@dimen/gutter"
             android:paddingBottom="32dp">
 
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <ImageView
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_brand_mark" />
-
-                <!-- Appearance: Match device, Light or Dark. -->
-                <ImageButton
-                    android:id="@+id/appearance"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="end|center_vertical"
-                    android:layout_marginEnd="-12dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:padding="12dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_theme_auto"
-                    app:tint="@color/text_2"
-                    tools:ignore="ContentDescription" />
-            </FrameLayout>
-
-            <TextView
-                style="@style/Scout.Text.Headline"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/input_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/hero_title" />
+                android:hint="@string/check_hint"
+                app:endIconContentDescription="@string/paste"
+                app:endIconDrawable="@drawable/ic_paste"
+                app:endIconMode="custom">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionGo"
+                    android:importantForAutofill="no"
+                    android:inputType="textUri|textNoSuggestions"
+                    android:minHeight="56dp"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="@color/text" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
-                style="@style/Scout.Text.Subhead"
+                android:id="@+id/status"
+                style="@style/Scout.Text.Footnote"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="@string/hero_subtitle" />
+                android:ellipsize="end"
+                android:paddingStart="@dimen/row_padding_h"
+                android:paddingEnd="@dimen/row_padding_h"
+                android:text="@string/check_helper" />
 
-            <LinearLayout
-                android:id="@+id/check_card"
-                style="@style/Scout.Card"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/check_button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="40dp">
-
-                <TextView
-                    style="@style/Scout.Text.CardTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/check_title" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/input_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:hint="@string/check_hint"
-                    app:endIconContentDescription="@string/paste"
-                    app:endIconDrawable="@drawable/ic_paste"
-                    app:endIconMode="custom">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/input"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:imeOptions="actionGo"
-                        android:importantForAutofill="no"
-                        android:inputType="textUri|textNoSuggestions"
-                        android:minHeight="56dp"
-                        android:textAppearance="@style/TextAppearance.Scout.Body"
-                        android:textColor="@color/text" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <TextView
-                    android:id="@+id/status"
-                    style="@style/Scout.Text.Footnote"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:ellipsize="end"
-                    android:text="@string/check_helper" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/check_button"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:text="@string/check_on_virustotal"
-                    app:icon="@drawable/ic_search" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/howto_card"
-                style="@style/Scout.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/card_gap">
-
-                <TextView
-                    style="@style/Scout.Text.CardTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/howto_title" />
-
-                <LinearLayout
-                    android:id="@+id/steps"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-
-                <TextView
-                    style="@style/Scout.Text.Footnote"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:text="@string/howto_share" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/privacy_card"
-                style="@style/Scout.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/card_gap"
-                android:paddingBottom="16dp">
-
-                <TextView
-                    style="@style/Scout.Text.CardTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/privacy_title" />
-
-                <TextView
-                    style="@style/Scout.Text.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/privacy_summary" />
-
-                <TextView
-                    android:id="@+id/more_details"
-                    style="@style/Scout.Text.Link"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/more_details" />
-            </LinearLayout>
+                android:layout_marginTop="16dp"
+                android:text="@string/check_on_virustotal"
+                app:icon="@drawable/ic_search" />
 
             <TextView
-                android:id="@+id/footer_version"
-                style="@style/Scout.Text.Legal"
+                style="@style/Scout.Text.SectionHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                tools:text="Ninpo Scout 2.0 by Ninpo Inc." />
+                android:layout_marginTop="8dp"
+                android:text="@string/howto_title" />
+
+            <LinearLayout
+                android:id="@+id/steps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
 
             <TextView
-                style="@style/Scout.Text.Legal"
+                style="@style/Scout.Text.SectionFooter"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/footer_disclaimer" />
+                android:text="@string/howto_share" />
+
+            <TextView
+                style="@style/Scout.Text.SectionHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/details_title" />
+
+            <LinearLayout
+                android:id="@+id/details"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <include
+                    android:id="@+id/row_formats"
+                    layout="@layout/item_row" />
+
+                <include
+                    android:id="@+id/row_privacy"
+                    layout="@layout/item_row" />
+            </LinearLayout>
         </com.ninpo.scout.ContentColumn>
     </androidx.core.widget.NestedScrollView>
-
-    <!-- Content scrolls under the status bar; this keeps the clock and icons readable. -->
-    <View
-        android:id="@+id/status_bar_scrim"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_gravity="top"
-        android:background="@color/status_bar_scrim" />
-</FrameLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

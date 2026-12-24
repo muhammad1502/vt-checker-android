@@ -1,52 +1,88 @@
 package com.ninpo.scout;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
+import androidx.core.view.ViewCompat;
 
-/** Fills a list with rows separated by hairlines (the app's list-card pattern). */
+import com.google.android.material.listitem.ListItemLayout;
+
+/**
+ * Grouped lists: rows 2dp apart, with large corners only at the top and bottom
+ * of each group (Material 3's segmented list, like iOS's inset grouped lists).
+ */
 final class Rows {
 
     private Rows() {}
 
     /** Numbered steps (item_step): each row is {title, body}. */
     static void addSteps(@NonNull LinearLayout parent, @NonNull int[][] rows) {
-        add(parent, R.layout.item_step, rows, true);
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        for (int i = 0; i < rows.length; i++) {
+            View row = inflater.inflate(R.layout.item_step, parent, false);
+            ((TextView) row.findViewById(R.id.step_number)).setText(String.valueOf(i + 1));
+            ((TextView) row.findViewById(R.id.step_title)).setText(rows[i][0]);
+            ((TextView) row.findViewById(R.id.step_body)).setText(rows[i][1]);
+            parent.addView(row);
+        }
+        group(parent);
     }
 
     /** Name and meta rows (item_row): each row is {name, meta}. */
     static void addRows(@NonNull LinearLayout parent, @NonNull int[][] rows) {
-        add(parent, R.layout.item_row, rows, false);
-    }
-
-    private static void add(LinearLayout parent, int layout, int[][] rows, boolean numbered) {
-        Context context = parent.getContext();
-        LayoutInflater inflater = LayoutInflater.from(context);
-        int hairline = context.getResources().getDimensionPixelSize(R.dimen.hairline);
-        for (int i = 0; i < rows.length; i++) {
-            if (i > 0) {
-                View rule = new View(context);
-                rule.setBackgroundResource(R.drawable.divider);
-                parent.addView(rule, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, hairline));
-            }
-            View row = inflater.inflate(layout, parent, false);
-            if (numbered) {
-                ((TextView) row.findViewById(R.id.step_number)).setText(String.valueOf(i + 1));
-                ((TextView) row.findViewById(R.id.step_title)).setText(rows[i][0]);
-                ((TextView) row.findViewById(R.id.step_body)).setText(rows[i][1]);
-            } else {
-                ((TextView) row.findViewById(R.id.row_title)).setText(rows[i][0]);
-                ((TextView) row.findViewById(R.id.row_meta)).setText(rows[i][1]);
-            }
-            if (i == rows.length - 1) {
-                row.setPadding(row.getPaddingLeft(), row.getPaddingTop(), row.getPaddingRight(), 0);
-            }
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        for (int[] r : rows) {
+            View row = inflater.inflate(R.layout.item_row, parent, false);
+            set(row, 0, r[0], r[1], 0);
             parent.addView(row);
         }
+        group(parent);
+    }
+
+    /**
+     * Fills in an item_row and returns the part that takes clicks. Pass 0 to leave
+     * out the icon, the second line or the end icon.
+     */
+    static View set(@NonNull View row, @DrawableRes int icon, @StringRes int title,
+                    @StringRes int meta, @DrawableRes int end) {
+        show(row.findViewById(R.id.row_icon), icon);
+        show(row.findViewById(R.id.row_end), end);
+        ((TextView) row.findViewById(R.id.row_title)).setText(title);
+        TextView metaView = row.findViewById(R.id.row_meta);
+        metaView.setVisibility(meta == 0 ? View.GONE : View.VISIBLE);
+        if (meta != 0) metaView.setText(meta);
+        return row.findViewById(R.id.row_card);
+    }
+
+    /**
+     * Makes a row open something. The whole row becomes one TalkBack item that
+     * says it can be tapped.
+     */
+    static void onClick(@NonNull View card, @NonNull View.OnClickListener listener) {
+        card.setOnClickListener(listener);
+        ViewCompat.setScreenReaderFocusable(((ViewGroup) card).getChildAt(0), false);
+    }
+
+    /** Gives each row in a group its corners and the gap above it. */
+    static void group(@NonNull ViewGroup parent) {
+        int count = parent.getChildCount();
+        int gap = parent.getResources().getDimensionPixelSize(R.dimen.row_gap);
+        for (int i = 0; i < count; i++) {
+            View row = parent.getChildAt(i);
+            ((ListItemLayout) row).updateAppearance(i, count);
+            ((ViewGroup.MarginLayoutParams) row.getLayoutParams()).topMargin = i == 0 ? 0 : gap;
+        }
+    }
+
+    private static void show(ImageView view, @DrawableRes int drawable) {
+        view.setVisibility(drawable == 0 ? View.GONE : View.VISIBLE);
+        if (drawable != 0) view.setImageResource(drawable);
     }
 }

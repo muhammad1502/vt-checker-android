@@ -17,6 +17,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.appcompat.widget.Toolbar;
 import androidx.test.core.app.ApplicationProvider;
 
 import org.junit.Test;
@@ -131,33 +132,57 @@ public class MainActivityTest {
         assertEquals(null, shadowOf(activity).getNextStartedActivity());
     }
 
-    @Test
-    public void moreDetailsOpensTheSheetWithFormatsPrivacyAndLicenses() {
-        MainActivity activity = launch();
-        activity.findViewById(R.id.more_details).performClick();
+    private static Dialog openRow(MainActivity activity, int row) {
+        activity.findViewById(row).findViewById(R.id.row_card).performClick();
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
         Dialog sheet = ShadowDialog.getLatestDialog();
         assertNotNull(sheet);
         assertTrue(sheet.isShowing());
+        return sheet;
+    }
 
+    @Test
+    public void formatsRowOpensTheListOfFormats() {
+        Dialog sheet = openRow(launch(), R.id.row_formats);
         LinearLayout types = sheet.findViewById(R.id.types);
-        // Five rows with four hairlines between them.
-        assertEquals(9, types.getChildCount());
+        assertEquals(5, types.getChildCount());
+        assertEquals(View.GONE, sheet.findViewById(R.id.privacy_section).getVisibility());
+        assertEquals(View.GONE, sheet.findViewById(R.id.about_section).getVisibility());
+    }
 
-        View privacyLink = sheet.findViewById(R.id.privacy_link);
-        privacyLink.performClick();
+    @Test
+    public void privacyRowOpensThePrivacyNotesAndVirusTotalsNotice() {
+        MainActivity activity = launch();
+        Dialog sheet = openRow(activity, R.id.row_privacy);
+        assertEquals(View.VISIBLE, sheet.findViewById(R.id.privacy_section).getVisibility());
+        sheet.findViewById(R.id.privacy_link).findViewById(R.id.row_card).performClick();
         Intent next = shadowOf(activity).getNextStartedActivity();
         assertEquals(VirusTotal.PRIVACY_NOTICE, next.getDataString());
-        assertNotNull(sheet.findViewById(R.id.licenses_link));
+    }
+
+    @Test
+    public void aboutShowsTheVersionAndLicenses() {
+        MainActivity activity = launch();
+        Toolbar toolbar = activity.findViewById(R.id.toolbar);
+        assertTrue(toolbar.getMenu().performIdentifierAction(R.id.menu_about, 0));
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+        Dialog sheet = ShadowDialog.getLatestDialog();
+        assertEquals(View.VISIBLE, sheet.findViewById(R.id.about_section).getVisibility());
+        TextView version = sheet.findViewById(R.id.about_version);
+        assertTrue(version.getText().toString().contains(BuildConfig.VERSION_NAME));
+        sheet.findViewById(R.id.licenses_link).findViewById(R.id.row_card).performClick();
+        ShadowLooper.idleMainLooper();
+        assertTrue(ShadowDialog.getLatestDialog().isShowing());
+        assertTrue(ShadowDialog.getLatestDialog() != sheet);
     }
 
     @Test
     public void detailsSheetOpensOnlyOnceOnDoubleTap() {
         MainActivity activity = launch();
-        View more = activity.findViewById(R.id.more_details);
-        more.performClick();
+        View row = activity.findViewById(R.id.row_privacy).findViewById(R.id.row_card);
+        row.performClick();
         ShadowLooper.idleMainLooper();
-        more.performClick();
+        row.performClick();
         ShadowLooper.idleMainLooper();
         assertEquals(1, activity.getSupportFragmentManager().getFragments().stream()
                 .filter(f -> f instanceof DetailsSheet).count());

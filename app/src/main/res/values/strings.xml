@@ -11,16 +11,6 @@
     <string name="type_sha1">SHA-1 file hash</string>
     <string name="type_sha256">SHA-256 file hash</string>
 
-    <string name="hero_title">Ninpo Scout</string>
-
-    <string name="appearance">Appearance</string>
-    <string name="appearance_auto">Match device</string>
-    <string name="appearance_light">Light</string>
-    <string name="appearance_dark">Dark</string>
-    <string name="appearance_description">Appearance: %1$s</string>
-    <string name="hero_subtitle">Check links, domains, IP addresses and file hashes on VirusTotal from any app.</string>
-
-    <string name="check_title">Check now</string>
     <string name="check_hint">Link, domain, IP or hash</string>
     <string name="check_helper">Paste or type it. Defanged text like hxxp://example[.]com works too.</string>
     <string name="check_found_one">%1$s: %2$s</string>
@@ -47,7 +37,9 @@
     <string name="step_3_body">The VirusTotal report opens over the app you\'re in. Close it to get back to where you were.</string>
     <string name="howto_share">You can also share a link to Check on VirusTotal from any app\'s Share menu, or long-press the Ninpo Scout icon and tap Check copied text.</string>
 
+    <string name="details_title">Details</string>
     <string name="types_title">What you can check</string>
+    <string name="types_summary">Links, domains, IP addresses and file hashes</string>
     <string name="types_links">Links</string>
     <string name="types_links_meta">https://example.com/login, or example.com/login</string>
     <string name="types_domains">Domains</string>
@@ -60,15 +52,21 @@
     <string name="types_defanged_meta">Such as hxxp://example[.]com or 8.8.8[.]8</string>
 
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_summary">No account, no ads and no tracking. Only the link, domain, IP address or hash you check goes to VirusTotal.</string>
-    <string name="more_details">More details</string>
+    <string name="privacy_summary">No account, no ads and no tracking</string>
     <string name="privacy_body_1">Ninpo Scout has no account, no ads and no tracking, and it can\'t connect to the internet itself. Your browser opens VirusTotal with only the link, domain, IP address or hash, never the rest of the text you selected.</string>
     <string name="privacy_body_2">VirusTotal scans what you check and shares it with the security community, so don\'t check private links, like password reset or shared document links.</string>
     <string name="privacy_link">Read VirusTotal\'s privacy notice</string>
 
-    <string name="footer_made_by">Ninpo Scout %1$s by Ninpo Inc.</string>
-    <string name="footer_disclaimer">Not affiliated with or endorsed by VirusTotal.</string>
-    <string name="footer_licenses">Open-source licenses</string>
+    <string name="licenses">Open-source licenses</string>
+
+    <!-- The top app bar menu. -->
+    <string name="theme">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="about">About</string>
+    <string name="about_version">Version %1$s by Ninpo Inc.</string>
+    <string name="about_disclaimer">Not affiliated with or endorsed by VirusTotal.</string>
 
     <string name="picker_title">Choose what to check</string>
     <string name="nothing_title">Nothing to check</string>

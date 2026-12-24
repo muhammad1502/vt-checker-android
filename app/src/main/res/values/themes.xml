@@ -2,33 +2,54 @@
 
     <!--
       One theme for light and dark: the colours come from values/ and values-night/,
-      so both modes are the same design with the tokens swapped.
+      so both modes are the same design with the tokens swapped. Text uses the
+      phone's own font and Material 3's type scale, so it matches the rest of the
+      system and follows the user's font size.
     -->
     <style name="Base.Theme.Scout" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>
-        <item name="colorSurface">@color/bg</item>
-        <item name="colorOnSurface">@color/text</item>
-        <item name="colorOnSurfaceVariant">@color/text_2</item>
-        <item name="colorSurfaceContainerHigh">@color/panel_bg</item>
+
+        <!-- Material 3 colour roles, all mapped to the tokens so no default purple shows. -->
         <item name="colorPrimary">@color/focus</item>
         <item name="colorOnPrimary">@color/on_focus</item>
-        <item name="colorControlActivated">@color/focus</item>
-        <item name="colorOutline">@color/field_stroke</item>
+        <item name="colorPrimaryContainer">@color/fill_quiet</item>
+        <item name="colorOnPrimaryContainer">@color/text</item>
+        <item name="colorSecondary">@color/text_2</item>
+        <item name="colorOnSecondary">@color/panel_bg</item>
+        <item name="colorSecondaryContainer">@color/fill_quiet</item>
+        <item name="colorOnSecondaryContainer">@color/text</item>
+        <item name="colorTertiary">@color/focus</item>
+        <item name="colorOnTertiary">@color/on_focus</item>
         <item name="colorError">@color/error</item>
+        <item name="colorOnBackground">@color/text</item>
+        <!-- Segmented list rows are drawn in colorSurface; the page sits behind them. -->
+        <item name="colorSurface">@color/panel_bg</item>
+        <item name="colorOnSurface">@color/text</item>
+        <item name="colorSurfaceVariant">@color/fill_quiet</item>
+        <item name="colorOnSurfaceVariant">@color/text_2</item>
+        <item name="colorSurfaceBright">@color/panel_bg</item>
+        <item name="colorSurfaceDim">@color/bg</item>
+        <item name="colorSurfaceContainerLowest">@color/panel_bg</item>
+        <item name="colorSurfaceContainerLow">@color/sheet_bg</item>
+        <!-- Menus: the overflow menu floats over the page like a dialog. -->
+        <item name="colorSurfaceContainer">@color/dialog_bg</item>
+        <item name="colorSurfaceContainerHigh">@color/dialog_bg</item>
+        <item name="colorSurfaceContainerHighest">@color/fill_quiet</item>
+        <item name="colorSurfaceInverse">@color/text</item>
+        <item name="colorOnSurfaceInverse">@color/panel_bg</item>
+        <item name="colorOutline">@color/field_stroke</item>
+        <item name="colorOutlineVariant">@color/divider</item>
+        <item name="colorControlActivated">@color/focus</item>
         <item name="android:textColorPrimary">@color/text</item>
         <item name="android:textColorSecondary">@color/text_2</item>
         <item name="android:textColorLink">@color/link</item>
         <item name="android:textColorHighlight">@color/highlight</item>
-        <item name="android:fontFamily">@font/inter</item>
-        <item name="fontFamily">@font/inter</item>
+
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Scout.Dialog</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Scout.BottomSheet</item>
         <item name="textInputStyle">@style/Widget.Scout.TextInput</item>
         <item name="materialButtonStyle">@style/Widget.Scout.Button</item>
-        <item name="popupMenuBackground">@drawable/bg_popup</item>
-        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.Scout.Body</item>
-        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.Scout.Body</item>
     </style>
 
     <style name="Theme.Scout" parent="Base.Theme.Scout" />
@@ -42,44 +63,46 @@
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
+    <!-- Material 3 dialogs, on the raised panel colour (lighter than the page in dark mode). -->
     <style name="ThemeOverlay.Scout.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorSurfaceContainerHigh">@color/panel_bg</item>
-        <item name="elevationOverlayEnabled">false</item>
-        <item name="alertDialogStyle">@style/Scout.AlertDialog</item>
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Scout.Card</item>
-        <item name="materialAlertDialogTitleTextStyle">@style/Scout.DialogTitle</item>
-        <item name="materialAlertDialogBodyTextStyle">@style/Scout.DialogBody</item>
-        <item name="buttonBarPositiveButtonStyle">@style/Widget.Scout.DialogButton.Default</item>
-        <item name="buttonBarNegativeButtonStyle">@style/Widget.Scout.DialogButton</item>
-        <item name="buttonBarNeutralButtonStyle">@style/Widget.Scout.DialogButton</item>
+        <item name="colorSurfaceContainerHigh">@color/dialog_bg</item>
     </style>
 
-    <style name="Scout.AlertDialog" parent="MaterialAlertDialog.Material3">
-        <item name="backgroundTint">@color/panel_bg</item>
-    </style>
-
-    <!-- The "More details" sheet: same panel colour as dialogs, card radius on top. -->
+    <!-- Sheets: a grouped page of their own, raised above the screen in dark mode. -->
     <style name="ThemeOverlay.Scout.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
-        <item name="bottomSheetStyle">@style/Scout.BottomSheet</item>
-        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorSurfaceContainerLow">@color/sheet_bg</item>
+        <item name="colorSurface">@color/sheet_row</item>
+        <item name="colorSurfaceBright">@color/sheet_row</item>
     </style>
 
-    <style name="Scout.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
-        <item name="backgroundTint">@color/panel_bg</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.Scout.Sheet</item>
+    <!--
+      The one filled button: full width, 56dp, fully rounded, Material 3's
+      medium size. Press feedback is a spring (Springs.java), not an animator.
+    -->
+    <style name="Widget.Scout.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="backgroundTint">@color/btn_bg</item>
+        <item name="android:textColor">@color/btn_text</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="iconTint">@color/btn_text</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconPadding">8dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="rippleColor">@color/btn_ripple</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 
-    <style name="ShapeAppearance.Scout.Sheet" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopLeft">@dimen/card_radius</item>
-        <item name="cornerSizeTopRight">@dimen/card_radius</item>
-        <item name="cornerSizeBottomLeft">0dp</item>
-        <item name="cornerSizeBottomRight">0dp</item>
-    </style>
-
-    <style name="ShapeAppearance.Scout.Card" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">@dimen/card_radius</item>
+    <style name="Widget.Scout.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/panel_bg</item>
+        <item name="boxStrokeColor">@color/field_stroke_state</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Scout.Field</item>
+        <item name="hintTextColor">@color/focus</item>
+        <item name="android:textColorHint">@color/text_2</item>
+        <item name="endIconTint">@color/text_2</item>
     </style>
 
     <style name="ShapeAppearance.Scout.Field" parent="">
@@ -87,209 +110,67 @@
         <item name="cornerSize">@dimen/field_radius</item>
     </style>
 
-    <style name="ShapeAppearance.Scout.Pill" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
-    </style>
-
-    <style name="Scout.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:textAppearance">@style/TextAppearance.Scout.CardTitle</item>
-        <item name="android:textColor">@color/text</item>
-    </style>
-
-    <style name="Scout.DialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
-        <item name="android:textAppearance">@style/TextAppearance.Scout.Body</item>
-        <item name="android:textColor">@color/text_2</item>
-    </style>
-
-    <!-- Dialog actions are text links (the platform pattern), in the link colour. -->
-    <style name="Widget.Scout.DialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
-        <item name="android:textAppearance">@style/TextAppearance.Scout.Button</item>
-        <item name="android:textColor">@color/link</item>
-        <item name="android:minHeight">@dimen/button_height</item>
-    </style>
-
-    <!-- The action a dialog suggests, in semibold like an Apple alert's default button. -->
-    <style name="Widget.Scout.DialogButton.Default">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
-    </style>
-
     <!--
-      The one button: pill, 48dp, one leading icon, 17sp text. Light theme is Apple
-      blue with white text; dark theme is a light pill with dark text.
+      A row in a grouped list: Material 3's segmented list item. The first and last
+      rows of a group get the large corners and the press changes the row's shape.
     -->
-    <style name="Widget.Scout.Button" parent="Widget.Material3.Button">
-        <item name="android:minHeight">@dimen/button_height</item>
-        <item name="android:minWidth">188dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingStart">20dp</item>
-        <item name="android:paddingEnd">20dp</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.Scout.Pill</item>
-        <item name="backgroundTint">@color/button_bg</item>
-        <item name="android:textColor">@color/btn_text</item>
-        <item name="android:textAppearance">@style/TextAppearance.Scout.Button</item>
-        <item name="iconTint">@color/btn_text</item>
-        <item name="iconSize">18dp</item>
-        <item name="iconPadding">6dp</item>
-        <item name="iconGravity">textStart</item>
-        <item name="rippleColor">@color/btn_ripple</item>
-        <item name="elevation">0dp</item>
-        <item name="android:stateListAnimator">@animator/press_scale</item>
+    <style name="Widget.Scout.Row" parent="Widget.Material3.ListItemCardView.Segmented">
+        <item name="swipeEnabled">false</item>
+        <item name="contentPaddingLeft">0dp</item>
+        <item name="contentPaddingRight">0dp</item>
+        <item name="contentPaddingTop">0dp</item>
+        <item name="contentPaddingBottom">0dp</item>
     </style>
 
-    <style name="Widget.Scout.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxBackgroundColor">@color/bg</item>
-        <item name="boxStrokeColor">@color/field_stroke_state</item>
-        <item name="boxStrokeWidth">1dp</item>
-        <item name="boxStrokeWidthFocused">2dp</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.Scout.Field</item>
-        <item name="hintTextColor">@color/focus</item>
-        <item name="android:textColorHint">@color/text_2</item>
-        <item name="endIconTint">@color/text_2</item>
-        <item name="hintTextAppearance">@style/TextAppearance.Scout.Footnote</item>
-    </style>
-
-    <!-- Type scale: apple.com's small-screen sizes, letter-spacing and line heights. -->
-    <style name="TextAppearance.Scout.Headline" parent="TextAppearance.Material3.HeadlineLarge">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:textSize">32sp</item>
-        <item name="android:letterSpacing">0.004</item>
-        <item name="lineHeight">36sp</item>
-        <item name="android:lineHeight" tools:targetApi="28">36sp</item>
-    </style>
-
-    <style name="TextAppearance.Scout.Subhead" parent="TextAppearance.Material3.BodyLarge">
-        <item name="android:fontFamily">@font/inter</item>
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">19sp</item>
-        <item name="android:letterSpacing">0.012</item>
-        <item name="lineHeight">27sp</item>
-        <item name="android:lineHeight" tools:targetApi="28">27sp</item>
-    </style>
-
-    <style name="TextAppearance.Scout.CardTitle" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:textSize">24sp</item>
-        <item name="android:letterSpacing">0.009</item>
-        <item name="lineHeight">28sp</item>
-        <item name="android:lineHeight" tools:targetApi="28">28sp</item>
-    </style>
-
-    <style name="TextAppearance.Scout.Body" parent="TextAppearance.Material3.BodyLarge">
-        <item name="android:fontFamily">@font/inter</item>
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">17sp</item>
-        <item name="android:letterSpacing">-0.022</item>
-        <item name="lineHeight">25sp</item>
-        <item name="android:lineHeight" tools:targetApi="28">25sp</item>
-    </style>
-
-    <style name="TextAppearance.Scout.RowTitle" parent="TextAppearance.Scout.Body">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="lineHeight">21sp</item>
-        <item name="android:lineHeight" tools:targetApi="28">21sp</item>
-    </style>
-
-    <style name="TextAppearance.Scout.Footnote" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:fontFamily">@font/inter</item>
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:letterSpacing">-0.016</item>
-        <item name="lineHeight">20sp</item>
-        <item name="android:lineHeight" tools:targetApi="28">20sp</item>
-    </style>
-
-    <style name="TextAppearance.Scout.Legal" parent="TextAppearance.Material3.BodySmall">
-        <item name="android:fontFamily">@font/inter</item>
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:letterSpacing">-0.01</item>
-        <item name="lineHeight">16sp</item>
-        <item name="android:lineHeight" tools:targetApi="28">16sp</item>
-    </style>
-
-    <style name="TextAppearance.Scout.Button" parent="TextAppearance.Material3.LabelLarge">
-        <item name="android:fontFamily">@font/inter</item>
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">17sp</item>
-        <item name="android:letterSpacing">-0.022</item>
-        <item name="android:textAllCaps">false</item>
-    </style>
-
-    <!-- View styles built on the type scale. -->
+    <!-- Text styles on Material 3's type scale. -->
     <style name="Scout.Text" parent="">
         <item name="android:textColor">@color/text</item>
     </style>
 
-    <style name="Scout.Text.Headline">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:textAppearance">@style/TextAppearance.Scout.Headline</item>
+    <!-- Above a group of rows, like the grey group titles in iOS and Android settings. -->
+    <style name="Scout.Text.SectionHeader">
+        <item name="android:textAppearance">?attr/textAppearanceTitleSmall</item>
+        <item name="android:textColor">@color/text_2</item>
+        <item name="android:paddingStart">@dimen/row_padding_h</item>
+        <item name="android:paddingEnd">@dimen/row_padding_h</item>
+        <item name="android:paddingTop">@dimen/section_gap</item>
+        <item name="android:paddingBottom">8dp</item>
         <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
     </style>
 
-    <style name="Scout.Text.Subhead">
-        <item name="android:textAppearance">@style/TextAppearance.Scout.Subhead</item>
+    <!-- Under a group of rows: a short note about the group. -->
+    <style name="Scout.Text.SectionFooter">
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
         <item name="android:textColor">@color/text_2</item>
+        <item name="android:paddingStart">@dimen/row_padding_h</item>
+        <item name="android:paddingEnd">@dimen/row_padding_h</item>
+        <item name="android:paddingTop">8dp</item>
     </style>
 
-    <style name="Scout.Text.CardTitle">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:textAppearance">@style/TextAppearance.Scout.CardTitle</item>
+    <style name="Scout.Text.SheetTitle">
+        <item name="android:textAppearance">?attr/textAppearanceTitleLarge</item>
         <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
     </style>
 
     <style name="Scout.Text.Body">
-        <item name="android:textAppearance">@style/TextAppearance.Scout.Body</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
     </style>
 
     <style name="Scout.Text.RowTitle">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:textAppearance">@style/TextAppearance.Scout.RowTitle</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+    </style>
+
+    <style name="Scout.Text.RowMeta">
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">@color/text_2</item>
     </style>
 
     <style name="Scout.Text.Badge">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:textAppearance">@style/TextAppearance.Scout.Footnote</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
     </style>
 
     <style name="Scout.Text.Footnote">
-        <item name="android:textAppearance">@style/TextAppearance.Scout.Footnote</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
         <item name="android:textColor">@color/text_2</item>
-    </style>
-
-    <style name="Scout.Text.Legal">
-        <item name="android:textAppearance">@style/TextAppearance.Scout.Legal</item>
-        <item name="android:textColor">@color/text_2</item>
-    </style>
-
-    <!-- A text link with a full 48dp touch target. -->
-    <style name="Scout.Text.Link">
-        <item name="android:textAppearance">@style/TextAppearance.Scout.Body</item>
-        <item name="android:textColor">@color/link</item>
-        <item name="android:minHeight">@dimen/button_height</item>
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:background">?attr/selectableItemBackground</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-    </style>
-
-    <style name="Scout.Card" parent="">
-        <item name="android:background">@drawable/bg_card</item>
-        <item name="android:orientation">vertical</item>
-        <item name="android:paddingStart">@dimen/card_padding_h</item>
-        <item name="android:paddingEnd">@dimen/card_padding_h</item>
-        <item name="android:paddingTop">@dimen/card_padding_v</item>
-        <item name="android:paddingBottom">@dimen/card_padding_v</item>
     </style>
 </resources>

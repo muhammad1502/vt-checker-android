@@ -1,0 +1,4 @@
+# Startup profile: compile all of the app's own code ahead of time. It is small,
+# and all of it runs on the way to the first screen or the first check.
+HSPLcom/ninpo/scout/**->**(**)**
+Lcom/ninpo/scout/**;
