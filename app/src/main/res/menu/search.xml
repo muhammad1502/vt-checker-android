@@ -6,5 +6,6 @@
         android:id="@+id/menu_paste"
         android:icon="@drawable/ic_paste"
         android:title="@string/paste"
+        app:iconTint="@color/text_2"
         app:showAsAction="always" />
 </menu>

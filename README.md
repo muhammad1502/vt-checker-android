@@ -5,7 +5,7 @@ An Android app by Ninpo Inc. that adds **Check on VirusTotal** to the text-selec
 <p>
   <img src="docs/screenshots/home-light.png" width="240" alt="Home screen in light mode">
   <img src="docs/screenshots/home-dark.png" width="240" alt="Home screen in dark mode">
-  <img src="docs/screenshots/home-defanged-link.png" width="240" alt="A defanged link typed into the Check field, shown cleaned up below it">
+  <img src="docs/screenshots/search-results.png" width="240" alt="A defanged link typed into the search, listed cleaned up as a result to tap">
 </p>
 
 ## Download
@@ -18,14 +18,15 @@ Get the latest APK from the [Releases page](../../releases) and open it on your 
 - **Report over the app you're in.** In Chrome 107 and later the VirusTotal report opens as a resizable sheet with the app still visible above it; other browsers show it full screen. Closing it returns to where you were.
 - **Finds what to check in messy text.** A sentence, a log line or an email header is fine: the app picks out links, domains, IPv4 and IPv6 addresses and MD5, SHA-1 and SHA-256 hashes. When there are several it asks which one; when there are none it says so instead of opening an empty search.
 - **Reads defanged text.** `hxxps://evil[.]example[.]com`, `8.8.8[.]8` and `user[at]evil[.]com` are cleaned up before checking.
-- **Check field on the home screen.** Paste or type, and the line under the field shows exactly what will be checked. Clipboard text that a password manager marks as private is never pasted.
-- **Opens reports sooner when it can.** While you're choosing from the list, reading the first-check notice or typing in the home screen field, the app starts your browser in the background (Custom Tabs warm-up, which Chrome says can save up to 700 ms). It never pre-loads the VirusTotal page, because that would send the item before you tap.
-- **Short home screen.** The check field, three steps and a privacy summary; the full details are one tap away in a bottom sheet.
-- **Light and dark mode.** It follows the phone by default; the button at the top right switches between Match device, Light and Dark, and the choice is remembered. Also large-text support, TalkBack labels and 48dp touch targets.
+- **Search on the home screen.** The search bar opens into a full-screen search; paste or type, and each item found is listed, cleaned up, as a row to tap. The keyboard's Go key checks too. Clipboard text that a password manager marks as private is never pasted.
+- **Opens reports sooner when it can.** While you're choosing from the list, reading the first-check notice or typing in the search, the app starts your browser in the background (Custom Tabs warm-up, which Chrome says can save up to 700 ms). It never pre-loads the VirusTotal page, because that would send the item before you tap.
+- **Native Android design.** A large title that shrinks into the top bar as you scroll, grouped lists, the phone's own font, and the back gesture's preview of where it goes. The supported formats and the privacy notes open as pages; About is in the menu.
+- **Motion that starts where you tap.** The search bar grows into the search, and a row grows into its page and shrinks back into the same row. The motion runs on springs tuned like Apple's, so it can be turned around halfway, and a back swipe pulls the page toward its row before you let go. With Android's "Remove animations" setting on, screens change without motion.
+- **Light and dark mode.** It follows the phone by default; Theme in the menu switches between System default, Light and Dark, and the choice is remembered. Also large-text support, TalkBack labels and 48dp touch targets.
 
 <p>
   <img src="docs/screenshots/choose-what-to-check.png" width="300" alt="Dialog listing a link, an IP address and a file hash to choose from">
-  <img src="docs/screenshots/more-details.png" width="240" alt="The More details sheet with supported formats and privacy notes">
+  <img src="docs/screenshots/what-you-can-check.png" width="240" alt="The What you can check page listing links, domains, IP addresses, file hashes and defanged text">
 </p>
 
 ## Privacy
@@ -52,12 +53,15 @@ VirusTotal redirects that to the right report (`/gui/url/…`, `/gui/domain/…`
 | `app/src/main/java/com/ninpo/scout/CheckActivity.java` | The text-selection and Share handler (no screen of its own) |
 | `app/src/main/java/com/ninpo/scout/CheckFlow.java` | Choosing an item, the first-check notice, opening the Custom Tab |
 | `app/src/main/java/com/ninpo/scout/BrowserWarmup.java` | Starts the browser early while the user decides |
-| `app/src/main/java/com/ninpo/scout/MainActivity.java` | Home screen |
-| `app/src/main/java/com/ninpo/scout/DetailsSheet.java` | The "More details" sheet: formats, privacy, licenses |
-| `app/src/main/java/com/ninpo/scout/Appearance.java`, `ScoutApp.java` | The Match device / Light / Dark setting, saved and re-applied at launch |
+| `app/src/main/java/com/ninpo/scout/MainActivity.java` | Home screen, search and the format and privacy pages |
+| `app/src/main/java/com/ninpo/scout/Morph.java` | Grows a page out of the row that opened it, on an interruptible spring |
+| `app/src/main/java/com/ninpo/scout/Springs.java` | Spring presets from Apple's formula (press, shake, rise) |
+| `app/src/main/java/com/ninpo/scout/Rows.java` | Grouped list rows |
+| `app/src/main/java/com/ninpo/scout/AboutSheet.java` | About: version, disclaimer, licenses |
+| `app/src/main/java/com/ninpo/scout/Appearance.java`, `ScoutApp.java` | The System default / Light / Dark setting, saved and re-applied at launch |
 | `app/src/main/res/values/colors.xml`, `values-night/colors.xml` | Light and dark color tokens |
 
-The design is Apple-inspired: matched light and dark color tokens, Apple's type scale and spacing, the Inter typeface, one pill button style, and WCAG 2.2 AA contrast in both themes.
+The screens are built from Material 3 components (large top app bar, search bar and search view, segmented list rows) laid out with Apple's grouped-list conventions and colors, in the system font. Springs use Apple's parameters (stiffness (2π/duration)², damping ratio 1 − bounce). `ContrastTest` checks WCAG 2.2 AA contrast for every text and surface pair in both themes.
 
 ## Building
 
@@ -90,11 +94,10 @@ GitHub then tests and builds the app and publishes the release with the APK atta
 ## Maintenance
 
 - **New top-level domains.** `.github/workflows/update-tlds.yml` runs `scripts/update_tlds.py` on the 1st of each month and proposes an update when IANA's list changes. To get a pull request rather than an issue, tick Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests". Checks don't start on their own for a pull request a workflow opened; approve them in the pull request.
-- **Fonts.** Inter is subset to Latin, Vietnamese and common symbols, which cut each font file from 325 KB to 133 KB. Other scripts use Android's system fonts. To change the subset, rerun `pyftsubset` (fontTools) on the original Inter files.
 - **Android Gradle Plugin 9.** The project stays on AGP 8.13 so it opens in current Android Studio releases without the AGP 9 migration. Moving to AGP 9 and compile SDK 37 is a separate step.
 
 ## Licenses
 
-Inter (SIL Open Font License 1.1, subset), Lucide and Feather icons (ISC and MIT), AndroidX and Material Components (Apache 2.0). The full texts ship in the app under Open-source licenses.
+Material Symbols icons, AndroidX and Material Components (Apache 2.0). The full texts ship in the app under Open-source licenses.
 
 Ninpo Scout is not affiliated with or endorsed by VirusTotal.

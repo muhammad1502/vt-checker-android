@@ -25,7 +25,6 @@
     <string name="clipboard_sensitive">The copied text is marked as private, so it wasn\'t pasted.</string>
     <string name="shortcut_clipboard_short">Clipboard</string>
     <string name="shortcut_clipboard_long">Check copied text</string>
-    <string name="clear_text">Clear text</string>
 
     <string name="howto_title">Use it in any app</string>
     <string name="step_1_title">Select the text</string>

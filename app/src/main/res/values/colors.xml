@@ -31,4 +31,6 @@
     <color name="btn_bg">#0071E3</color>
     <color name="btn_text">#FFFFFF</color>
     <color name="btn_ripple">#33FFFFFF</color>
+    <!-- The search bar once the top bar has lifted: apart from the bar, hint still 4.5:1. -->
+    <color name="search_lifted">@color/bg</color>
 </resources>

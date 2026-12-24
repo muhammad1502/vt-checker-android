@@ -50,6 +50,8 @@
             android:layout_marginEnd="@dimen/gutter"
             android:layout_marginBottom="8dp"
             android:hint="@string/check_hint"
+            app:liftOnScroll="true"
+            app:liftOnScrollColor="@color/search_lifted"
             app:menu="@menu/search" />
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -196,7 +198,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="?attr/actionBarSize"
                     app:navigationContentDescription="@string/back"
-                    app:navigationIcon="@drawable/ic_back" />
+                    app:navigationIcon="@drawable/ic_back"
+                    app:navigationIconTint="@color/text" />
             </com.google.android.material.appbar.AppBarLayout>
 
             <androidx.core.widget.NestedScrollView
