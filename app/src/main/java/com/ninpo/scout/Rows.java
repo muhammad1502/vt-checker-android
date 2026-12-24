@@ -9,6 +9,7 @@ import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.view.ViewCompat;
 
@@ -52,12 +53,18 @@ final class Rows {
      */
     static View set(@NonNull View row, @DrawableRes int icon, @StringRes int title,
                     @StringRes int meta, @DrawableRes int end) {
+        return set(row, icon, row.getContext().getText(title),
+                meta == 0 ? null : row.getContext().getText(meta), end);
+    }
+
+    static View set(@NonNull View row, @DrawableRes int icon, @NonNull CharSequence title,
+                    @Nullable CharSequence meta, @DrawableRes int end) {
         show(row.findViewById(R.id.row_icon), icon);
         show(row.findViewById(R.id.row_end), end);
         ((TextView) row.findViewById(R.id.row_title)).setText(title);
         TextView metaView = row.findViewById(R.id.row_meta);
-        metaView.setVisibility(meta == 0 ? View.GONE : View.VISIBLE);
-        if (meta != 0) metaView.setText(meta);
+        metaView.setVisibility(meta == null ? View.GONE : View.VISIBLE);
+        metaView.setText(meta);
         return row.findViewById(R.id.row_card);
     }
 

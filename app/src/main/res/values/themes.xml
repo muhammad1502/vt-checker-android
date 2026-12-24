@@ -24,6 +24,9 @@
         <item name="colorError">@color/error</item>
         <item name="colorOnBackground">@color/text</item>
         <!-- Segmented list rows are drawn in colorSurface; the page sits behind them. -->
+        <!-- No primary-coloured tint on raised surfaces (Material's elevation
+             overlay): depth comes from the container colours, as on iOS. -->
+        <item name="elevationOverlayEnabled">false</item>
         <item name="colorSurface">@color/panel_bg</item>
         <item name="colorOnSurface">@color/text</item>
         <item name="colorSurfaceVariant">@color/fill_quiet</item>

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The home screen, laid out like a native settings-style screen: a large title
-  that shrinks into the top app bar as the page scrolls (Material 3's large top
-  app bar, iOS's large title), then the check field and grouped rows.
+  The home screen, laid out like a native app: a large title that shrinks into
+  the top app bar as the page scrolls (Material 3's large top app bar, iOS's
+  large title), a search bar that expands into a full-screen search view, and
+  grouped rows that grow into pages of their own (Morph.java).
 -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -39,6 +40,17 @@
                 app:layout_collapseMode="pin"
                 app:menu="@menu/main" />
         </com.google.android.material.appbar.CollapsingToolbarLayout>
+
+        <!-- Stays in place under the title; tapping it opens the search view from here. -->
+        <com.google.android.material.search.SearchBar
+            android:id="@+id/search_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/gutter"
+            android:layout_marginEnd="@dimen/gutter"
+            android:layout_marginBottom="8dp"
+            android:hint="@string/check_hint"
+            app:menu="@menu/search" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -54,55 +66,21 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:paddingStart="@dimen/gutter"
-            android:paddingTop="8dp"
             android:paddingEnd="@dimen/gutter"
             android:paddingBottom="32dp">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/input_layout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="@string/check_hint"
-                app:endIconContentDescription="@string/paste"
-                app:endIconDrawable="@drawable/ic_paste"
-                app:endIconMode="custom">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/input"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:imeOptions="actionGo"
-                    android:importantForAutofill="no"
-                    android:inputType="textUri|textNoSuggestions"
-                    android:minHeight="56dp"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textColor="@color/text" />
-            </com.google.android.material.textfield.TextInputLayout>
-
             <TextView
-                android:id="@+id/status"
                 style="@style/Scout.Text.Footnote"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:ellipsize="end"
                 android:paddingStart="@dimen/row_padding_h"
                 android:paddingEnd="@dimen/row_padding_h"
                 android:text="@string/check_helper" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/check_button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/check_on_virustotal"
-                app:icon="@drawable/ic_search" />
 
             <TextView
                 style="@style/Scout.Text.SectionHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:text="@string/howto_title" />
 
             <LinearLayout
@@ -139,4 +117,154 @@
             </LinearLayout>
         </com.ninpo.scout.ContentColumn>
     </androidx.core.widget.NestedScrollView>
+
+    <!-- The open search: what was found, live, as rows to tap. -->
+    <com.google.android.material.search.SearchView
+        android:id="@+id/search_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:hint="@string/check_hint"
+        app:backgroundTint="@color/bg"
+        app:layout_anchor="@id/search_bar">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/results_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false">
+
+            <com.ninpo.scout.ContentColumn
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:paddingStart="@dimen/gutter"
+                android:paddingTop="16dp"
+                android:paddingEnd="@dimen/gutter"
+                android:paddingBottom="24dp">
+
+                <TextView
+                    android:id="@+id/status"
+                    style="@style/Scout.Text.Footnote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="@dimen/row_padding_h"
+                    android:paddingEnd="@dimen/row_padding_h"
+                    android:paddingBottom="12dp"
+                    android:text="@string/check_helper" />
+
+                <LinearLayout
+                    android:id="@+id/results"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </com.ninpo.scout.ContentColumn>
+        </androidx.core.widget.NestedScrollView>
+    </com.google.android.material.search.SearchView>
+
+    <!--
+      A row's page. Hidden until a row is tapped; then Morph grows it out of the
+      row and shrinks it back on Back.
+    -->
+    <FrameLayout
+        android:id="@+id/page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/bg"
+        android:clickable="true"
+        android:elevation="8dp"
+        android:focusable="false"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/page_body"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <com.google.android.material.appbar.AppBarLayout
+                android:id="@+id/page_app_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:fitsSystemWindows="true"
+                app:liftOnScroll="true"
+                app:liftOnScrollColor="@color/panel_bg"
+                app:liftOnScrollTargetViewId="@id/page_scroll">
+
+                <com.google.android.material.appbar.MaterialToolbar
+                    android:id="@+id/page_toolbar"
+                    android:layout_width="match_parent"
+                    android:layout_height="?attr/actionBarSize"
+                    app:navigationContentDescription="@string/back"
+                    app:navigationIcon="@drawable/ic_back" />
+            </com.google.android.material.appbar.AppBarLayout>
+
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/page_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false">
+
+                <com.ninpo.scout.ContentColumn
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:paddingStart="@dimen/gutter"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="@dimen/gutter"
+                    android:paddingBottom="24dp">
+
+                    <LinearLayout
+                        android:id="@+id/types"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <LinearLayout
+                        android:id="@+id/privacy_section"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Scout.Text.Body"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="@dimen/row_padding_h"
+                            android:paddingEnd="@dimen/row_padding_h"
+                            android:text="@string/privacy_body_1" />
+
+                        <TextView
+                            style="@style/Scout.Text.Body"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:paddingStart="@dimen/row_padding_h"
+                            android:paddingEnd="@dimen/row_padding_h"
+                            android:text="@string/privacy_body_2" />
+
+                        <LinearLayout
+                            android:id="@+id/privacy_rows"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="24dp"
+                            android:orientation="vertical">
+
+                            <include
+                                android:id="@+id/privacy_link"
+                                layout="@layout/item_row" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.ninpo.scout.ContentColumn>
+            </androidx.core.widget.NestedScrollView>
+        </LinearLayout>
+
+        <!-- A picture of the tapped row, fading out as the page grows from it. -->
+        <ImageView
+            android:id="@+id/page_origin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+    </FrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

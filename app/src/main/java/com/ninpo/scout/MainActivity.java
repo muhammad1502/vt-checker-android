@@ -7,19 +7,24 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
-import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.HapticFeedbackConstants;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.BackEventCompat;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -30,20 +35,24 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.core.widget.NestedScrollView;
 import androidx.lifecycle.Lifecycle;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.search.SearchBar;
+import com.google.android.material.search.SearchView;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
- * The home screen: a field to check something right away, how to use the app
- * from other apps, and rows that open the details. Theme and About are in the
- * top app bar's menu.
+ * The home screen: a search bar to check something right away, how to use the
+ * app from other apps, and rows that open pages of detail. Theme and About are in
+ * the top app bar's menu.
+ *
+ * <p>Everything opens from what was tapped: the search bar expands into the
+ * search view, and a row grows into its page (Morph).
  */
 public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
 
@@ -59,11 +68,25 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
             {R.string.step_3_title, R.string.step_3_body},
     };
 
-    /** What the line under the field is saying; a change of meaning animates it. */
+    private static final int[][] TYPES = {
+            {R.string.types_links, R.string.types_links_meta},
+            {R.string.types_domains, R.string.types_domains_meta},
+            {R.string.types_ips, R.string.types_ips_meta},
+            {R.string.types_hashes, R.string.types_hashes_meta},
+            {R.string.types_defanged, R.string.types_defanged_meta},
+    };
+
+    /** What the line over the results is saying; a change of meaning animates it. */
     private static final int STATUS_HELP = 0;
     private static final int STATUS_FOUND = 1;
     private static final int STATUS_NONE = 2;
     private static final int STATUS_ERROR = 3;
+
+    /** Which row's page is open. */
+    private static final int PAGE_NONE = 0;
+    private static final int PAGE_FORMATS = 1;
+    private static final int PAGE_PRIVACY = 2;
+    private static final String STATE_PAGE = "page";
 
     /** Sent by the "Check copied text" launcher shortcut (res/xml/shortcuts.xml). */
     static final String ACTION_CHECK_CLIPBOARD = "com.ninpo.scout.action.CHECK_CLIPBOARD";
@@ -72,13 +95,34 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
     private final ActivityResultLauncher<Intent> report = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> { });
 
-    private NestedScrollView scroll;
-    private TextInputLayout inputLayout;
-    private TextInputEditText input;
+    private SearchBar searchBar;
+    private SearchView searchView;
+    private EditText input;
     private TextView status;
+    private LinearLayout results;
+    private List<String> shownResults = Collections.emptyList();
     private int statusKind = STATUS_HELP;
     private boolean hasItem;
     private boolean checkClipboardOnFocus;
+
+    private Morph morph;
+    private int openPage = PAGE_NONE;
+    private final OnBackPressedCallback pageBack = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackProgressed(@NonNull BackEventCompat backEvent) {
+            morph.backProgress(backEvent.getProgress());
+        }
+
+        @Override
+        public void handleOnBackPressed() {
+            closePage();
+        }
+
+        @Override
+        public void handleOnBackCancelled() {
+            morph.backCancelled();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -88,10 +132,11 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        scroll = findViewById(R.id.scroll);
-        inputLayout = findViewById(R.id.input_layout);
-        input = findViewById(R.id.input);
+        searchBar = findViewById(R.id.search_bar);
+        searchView = findViewById(R.id.search_view);
+        input = searchView.getEditText();
         status = findViewById(R.id.status);
+        results = findViewById(R.id.results);
 
         applyInsets();
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
@@ -99,20 +144,44 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
             if (item.getItemId() == R.id.menu_theme) {
                 showThemeDialog();
             } else if (item.getItemId() == R.id.menu_about) {
-                DetailsSheet.show(getSupportFragmentManager(), DetailsSheet.ABOUT);
+                AboutSheet.show(getSupportFragmentManager());
             }
             return true;
         });
 
-        // Wraps long links over up to four lines while keeping the keyboard's Go key.
-        input.setHorizontallyScrolling(false);
-        input.setMaxLines(4);
+        setUpSearch();
+
+        Rows.addSteps(findViewById(R.id.steps), STEPS);
+        View formats = Rows.set(findViewById(R.id.row_formats), R.drawable.ic_formats,
+                R.string.types_title, R.string.types_summary, R.drawable.ic_chevron);
+        View privacy = Rows.set(findViewById(R.id.row_privacy), R.drawable.ic_privacy,
+                R.string.privacy_title, R.string.privacy_summary, R.drawable.ic_chevron);
+        Rows.onClick(formats, v -> showPage(PAGE_FORMATS, true));
+        Rows.onClick(privacy, v -> showPage(PAGE_PRIVACY, true));
+        Rows.group(findViewById(R.id.details));
+        setUpPage();
+
+        ThemeFade.play(findViewById(android.R.id.content));
+
+        if (savedInstanceState != null) {
+            int page = savedInstanceState.getInt(STATE_PAGE, PAGE_NONE);
+            if (page != PAGE_NONE) showPage(page, false);
+        }
+        checkClipboardOnFocus = savedInstanceState == null
+                && ACTION_CHECK_CLIPBOARD.equals(getIntent().getAction());
+    }
+
+    private void setUpSearch() {
+        searchView.setupWithSearchBar(searchBar);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI
+                | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        input.setImeOptions(EditorInfo.IME_ACTION_GO);
+        input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         input.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
-                updateStatus();
-                updateEndIcon();
+                updateResults();
             }
         });
         input.setOnEditorActionListener((v, actionId, event) -> {
@@ -122,25 +191,28 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
             }
             return false;
         });
-        updateEndIcon();
+        searchView.inflateMenu(R.menu.search);
+        searchView.setOnMenuItemClickListener(item -> paste());
+        searchBar.setOnMenuItemClickListener(item -> paste());
+        // The bar keeps showing what was typed, so it is there when the search reopens.
+        searchView.addTransitionListener((view, previous, state) -> {
+            if (state == SearchView.TransitionState.HIDDEN) searchBar.setText(searchView.getText());
+        });
+        updateResults();
+    }
 
-        View checkButton = findViewById(R.id.check_button);
-        Springs.sinkOnPress(checkButton, 0.96f);
-        checkButton.setOnClickListener(this::check);
-
-        Rows.addSteps(findViewById(R.id.steps), STEPS);
-        Rows.onClick(Rows.set(findViewById(R.id.row_formats), R.drawable.ic_formats,
-                        R.string.types_title, R.string.types_summary, R.drawable.ic_chevron),
-                v -> DetailsSheet.show(getSupportFragmentManager(), DetailsSheet.FORMATS));
-        Rows.onClick(Rows.set(findViewById(R.id.row_privacy), R.drawable.ic_privacy,
-                        R.string.privacy_title, R.string.privacy_summary, R.drawable.ic_chevron),
-                v -> DetailsSheet.show(getSupportFragmentManager(), DetailsSheet.PRIVACY));
-        Rows.group(findViewById(R.id.details));
-
-        ThemeFade.play(findViewById(android.R.id.content));
-
-        checkClipboardOnFocus = savedInstanceState == null
-                && ACTION_CHECK_CLIPBOARD.equals(getIntent().getAction());
+    private void setUpPage() {
+        morph = new Morph(findViewById(R.id.page), findViewById(R.id.page_body),
+                findViewById(R.id.page_origin), this::pageClosed);
+        getOnBackPressedDispatcher().addCallback(this, pageBack);
+        MaterialToolbar pageToolbar = findViewById(R.id.page_toolbar);
+        pageToolbar.setNavigationOnClickListener(v -> closePage());
+        Rows.addRows(findViewById(R.id.types), TYPES);
+        View link = Rows.set(findViewById(R.id.privacy_link), 0, R.string.privacy_link, 0,
+                R.drawable.ic_open_external);
+        link.setContentDescription(getString(R.string.opens_in_browser, getString(R.string.privacy_link)));
+        Rows.onClick(link, v -> CheckFlow.open(this, VirusTotal.PRIVACY_NOTICE));
+        Rows.group(findViewById(R.id.privacy_rows));
     }
 
     @Override
@@ -166,10 +238,9 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
     }
 
     @Override
-    protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
-        super.onRestoreInstanceState(savedInstanceState);
-        updateStatus();
-        updateEndIcon();
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_PAGE, openPage);
     }
 
     @Override
@@ -191,11 +262,11 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
         super.onDestroy();
     }
 
+    /** The keyboard's Go key: checks what was found, or says why it can't. */
     private void check(View from) {
         CharSequence text = input.getText();
         if (text == null || TextUtils.getTrimmedLength(text) == 0) {
             reject(R.string.check_empty_error);
-            input.requestFocus();
             return;
         }
         List<Indicator> found = IndicatorParser.parse(text);
@@ -203,11 +274,59 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
             reject(R.string.check_none_error);
             return;
         }
+        start(from, found);
+    }
+
+    private void start(View from, List<Indicator> found) {
         from.performHapticFeedback(Build.VERSION.SDK_INT >= 30
                 ? HapticFeedbackConstants.CONFIRM
                 : HapticFeedbackConstants.VIRTUAL_KEY);
-        hideKeyboard();
+        searchView.clearFocusAndHideKeyboard();
         CheckFlow.start(this, found, session, this);
+    }
+
+    /** Opens a row's page, growing it out of the row. */
+    private void showPage(int page, boolean animate) {
+        if (morph.isOpen()) return;
+        openPage = page;
+        findViewById(R.id.types).setVisibility(page == PAGE_FORMATS ? View.VISIBLE : View.GONE);
+        findViewById(R.id.privacy_section).setVisibility(page == PAGE_PRIVACY ? View.VISIBLE : View.GONE);
+        MaterialToolbar pageToolbar = findViewById(R.id.page_toolbar);
+        pageToolbar.setTitle(page == PAGE_FORMATS ? R.string.types_title : R.string.privacy_title);
+        findViewById(R.id.page_scroll).scrollTo(0, 0);
+        int row = page == PAGE_FORMATS ? R.id.row_formats : R.id.row_privacy;
+        morph.open(findViewById(row).findViewById(R.id.row_card), animate);
+        pageBack.setEnabled(true);
+        // The screen underneath is covered: TalkBack announces the page and stays on
+        // it, and keyboard focus moves to its Back button.
+        ViewCompat.setAccessibilityPaneTitle(findViewById(R.id.page), pageToolbar.getTitle());
+        setHomeHidden(true);
+        for (int i = 0; i < pageToolbar.getChildCount(); i++) {
+            if (pageToolbar.getChildAt(i) instanceof ImageButton) pageToolbar.getChildAt(i).requestFocus();
+        }
+    }
+
+    private void closePage() {
+        morph.close();
+    }
+
+    private void pageClosed() {
+        int row = openPage == PAGE_FORMATS ? R.id.row_formats : R.id.row_privacy;
+        openPage = PAGE_NONE;
+        pageBack.setEnabled(false);
+        setHomeHidden(false);
+        findViewById(row).findViewById(R.id.row_card).requestFocus();
+    }
+
+    private void setHomeHidden(boolean hidden) {
+        int mode = hidden ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO;
+        findViewById(R.id.app_bar).setImportantForAccessibility(mode);
+        findViewById(R.id.scroll).setImportantForAccessibility(mode);
+    }
+
+    @VisibleForTesting
+    Morph morph() {
+        return morph;
     }
 
     /** "System default", "Light" or "Dark": radio buttons in a dialog, the Android pattern. */
@@ -251,48 +370,69 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
 
     @Override
     public void cancelled() {
-        // Nothing to undo: the text stays in the field.
+        // Nothing to undo: the text stays in the search.
     }
 
     /**
-     * Shows what will be checked while people type, cleaned up ("Link: https://..."),
-     * so they can see a defanged or messy selection was understood. It changes on
-     * every keystroke, so TalkBack only announces errors, not these updates.
+     * Lists what will be checked while people type, cleaned up, so they can see a
+     * defanged or messy selection was understood, and tap the one to check. The
+     * line above changes on every keystroke, so TalkBack only announces errors.
      */
-    private void updateStatus() {
+    private void updateResults() {
         CharSequence text = input.getText();
         List<Indicator> found = IndicatorParser.parse(text);
         hasItem = !found.isEmpty();
-        // Something checkable is in the field, so a tap on Check is likely: start the
+        // Something checkable is in the field, so a tap on it is likely: start the
         // browser now. Nothing is sent to VirusTotal until the user taps.
         if (hasItem && getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) {
             session.warmUp(this);
         }
+        boolean empty = text == null || TextUtils.getTrimmedLength(text) == 0;
+        searchView.getToolbar().getMenu().findItem(R.id.menu_paste).setVisible(text == null || text.length() == 0);
         status.setTextColor(ContextCompat.getColor(this, R.color.text_2));
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_NONE);
-        status.setMaxLines(Integer.MAX_VALUE);
-        if (text == null || TextUtils.getTrimmedLength(text) == 0) {
+        if (empty) {
             setStatus(STATUS_HELP, getString(R.string.check_helper));
         } else if (found.isEmpty()) {
             setStatus(STATUS_NONE, getString(R.string.check_found_none));
-        } else if (found.size() == 1) {
-            Indicator only = found.get(0);
-            status.setMaxLines(3);
-            setStatus(STATUS_FOUND, getString(R.string.check_found_one, getString(only.label()), only.value));
         } else {
             setStatus(STATUS_FOUND, getResources().getQuantityString(R.plurals.check_found_many, found.size(), found.size()));
         }
+        showResults(found);
+    }
+
+    /** One row per item found; rows that are new since the last keystroke rise in. */
+    private void showResults(List<Indicator> found) {
+        List<String> values = new ArrayList<>();
+        for (Indicator item : found) values.add(item.value);
+        if (values.equals(shownResults)) return;
+        results.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (Indicator item : found) {
+            View row = inflater.inflate(R.layout.item_row, results, false);
+            String label = getString(item.label());
+            View card = Rows.set(row, 0, item.value, label, R.drawable.ic_open_external);
+            TextView title = row.findViewById(R.id.row_title);
+            title.setMaxLines(2);
+            title.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+            title.setTextDirection(View.TEXT_DIRECTION_LTR);
+            card.setContentDescription(getString(R.string.opens_in_browser, label + " " + item.value));
+            Rows.onClick(card, v -> start(v, Collections.singletonList(item)));
+            results.addView(row);
+            if (!shownResults.contains(item.value)) Springs.rise(row);
+        }
+        Rows.group(results);
+        shownResults = values;
     }
 
     /** Says why nothing happened: red text, a shake and, on Android 11+, a "rejected" buzz. */
     private void reject(@StringRes int message) {
-        status.setMaxLines(Integer.MAX_VALUE);
         status.setTextColor(ContextCompat.getColor(this, R.color.error));
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         statusKind = -1; // Every error animates, even the same one twice.
         setStatus(STATUS_ERROR, getString(message));
-        Springs.shake(inputLayout);
-        if (Build.VERSION.SDK_INT >= 30) inputLayout.performHapticFeedback(HapticFeedbackConstants.REJECT);
+        Springs.shake(input);
+        if (Build.VERSION.SDK_INT >= 30) input.performHapticFeedback(HapticFeedbackConstants.REJECT);
     }
 
     private void setStatus(int kind, CharSequence text) {
@@ -301,23 +441,12 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
         statusKind = kind;
     }
 
-    /** Paste when the field is empty, clear once it has text. */
-    private void updateEndIcon() {
-        boolean empty = input.getText() == null || input.getText().length() == 0;
-        inputLayout.setEndIconDrawable(empty ? R.drawable.ic_paste : R.drawable.ic_clear);
-        inputLayout.setEndIconContentDescription(empty ? R.string.paste : R.string.clear_text);
-        inputLayout.setEndIconOnClickListener(v -> {
-            if (empty) {
-                paste();
-            } else {
-                input.setText(null);
-                input.requestFocus();
-            }
-        });
-    }
-
-    /** Puts the clipboard text in the field. Returns false, with a message, if it couldn't. */
+    /**
+     * Opens the search with the clipboard text in it. Returns false, with a message,
+     * if it couldn't.
+     */
     private boolean paste() {
+        if (!searchView.isShowing()) searchView.show();
         ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         ClipData clip = clipboard == null ? null : clipboard.getPrimaryClip();
         if (clip == null || clip.getItemCount() == 0) {
@@ -337,37 +466,27 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
             reject(R.string.clipboard_empty);
             return false;
         }
-        input.setText(text);
+        searchView.setText(text);
         input.setSelection(input.length());
         return true;
     }
 
-    private void hideKeyboard() {
-        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-        if (imm != null) imm.hideSoftInputFromWindow(input.getWindowToken(), 0);
-        input.clearFocus();
-    }
-
     /**
-     * The top app bar handles the status bar itself. This keeps content clear of
-     * side cutouts and the navigation bar, and lets the field scroll above the keyboard.
+     * The top app bars handle the status bar themselves. This keeps content clear
+     * of side cutouts and the navigation bar.
      */
     private void applyInsets() {
-        View root = findViewById(R.id.root);
-        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             v.setPadding(bars.left, 0, bars.right, 0);
             return insets;
         });
-        ViewCompat.setOnApplyWindowInsetsListener(scroll, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            v.setPadding(0, 0, 0, Math.max(bars.bottom, ime.bottom));
-            if (ime.bottom > 0 && input.hasFocus()) {
-                v.post(() -> inputLayout.requestRectangleOnScreen(
-                        new Rect(0, 0, inputLayout.getWidth(), inputLayout.getHeight() + status.getHeight())));
-            }
-            return insets;
-        });
+        for (int id : new int[] {R.id.scroll, R.id.page_scroll, R.id.results_scroll}) {
+            ViewCompat.setOnApplyWindowInsetsListener(findViewById(id), (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(0, 0, 0, bars.bottom);
+                return insets;
+            });
+        }
     }
 }

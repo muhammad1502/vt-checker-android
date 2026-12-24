@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paste, on the search bar and in the open search view. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menu_paste"
+        android:icon="@drawable/ic_paste"
+        android:title="@string/paste"
+        app:showAsAction="always" />
+</menu>

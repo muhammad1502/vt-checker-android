@@ -7,7 +7,6 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.view.View;
-import android.widget.EditText;
 
 import androidx.core.content.ContextCompat;
 import androidx.test.core.app.ApplicationProvider;
@@ -138,19 +137,32 @@ public class ScreenshotTest {
     }
 
     @Test
-    public void formatsSheetLight() throws IOException {
-        captureSheet("sheet-formats-light", DetailsSheet.FORMATS);
+    public void formatsPageLight() throws IOException {
+        capturePage("page-formats-light", R.id.row_formats, 1f);
     }
 
     @Test
     @Config(qualifiers = "+night")
-    public void privacySheetDark() throws IOException {
-        captureSheet("sheet-privacy-dark", DetailsSheet.PRIVACY);
+    public void privacyPageDark() throws IOException {
+        capturePage("page-privacy-dark", R.id.row_privacy, 1f);
+    }
+
+    /** Frames of the row growing into its page, to check the container transform. */
+    @Test
+    public void pageGrowingFromItsRow() throws IOException {
+        for (float p : new float[] {0.15f, 0.4f, 0.7f}) {
+            capturePage("page-morph-" + Math.round(p * 100), R.id.row_formats, p);
+        }
     }
 
     @Test
     public void aboutSheetLight() throws IOException {
-        captureSheet("sheet-about-light", DetailsSheet.ABOUT);
+        MainActivity activity = open(Robolectric.buildActivity(MainActivity.class));
+        AboutSheet.show(activity.getSupportFragmentManager());
+        // Let the fragment attach and the sheet finish sliding up.
+        ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+        Dialog dialog = ShadowDialog.getLatestDialog();
+        save(dialog.getWindow().getDecorView(), "sheet-about-light", 0xFF8E8E93);
     }
 
     @Test
@@ -177,25 +189,49 @@ public class ScreenshotTest {
 
     private static void captureHome(String name, String typed) throws IOException {
         MainActivity activity = open(Robolectric.buildActivity(MainActivity.class));
-        if (typed != null) ((EditText) activity.findViewById(R.id.input)).setText(typed);
-        ShadowLooper.idleMainLooper();
-        View root = activity.getWindow().getDecorView();
         int bg = ContextCompat.getColor(activity, R.color.bg);
+        View root = activity.getWindow().getDecorView();
+        if (typed != null) {
+            // Typing happens in the open search view.
+            com.google.android.material.search.SearchView search = activity.findViewById(R.id.search_view);
+            search.show();
+            search.setText(typed);
+            MainActivityTest.settle();
+            save(root, name + "-screen", bg);
+            return;
+        }
+        ShadowLooper.idleMainLooper();
         save(root, name + "-screen", bg);
-
         // The whole scrolling page.
         save(activity.findViewById(R.id.content), name + "-page", bg);
     }
 
-    private static void captureSheet(String name, int topic) throws IOException {
+    private static void capturePage(String name, int row, float progress) throws IOException {
         MainActivity activity = open(Robolectric.buildActivity(MainActivity.class));
-        DetailsSheet.show(activity.getSupportFragmentManager(), topic);
-        // Let the fragment attach and the sheet finish sliding up.
-        ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
-        Dialog dialog = ShadowDialog.getLatestDialog();
-        save(dialog.getWindow().getDecorView(), name, 0xFF8E8E93);
-        dialog.dismiss();
-        ShadowLooper.idleMainLooper();
+        activity.findViewById(row).findViewById(R.id.row_card).performClick();
+        MainActivityTest.settle();
+        if (progress < 1f) activity.morph().setProgress(progress);
+        saveWindow(activity, name);
+    }
+
+    /**
+     * Renders the window the way a device does, in hardware. The page's rounded
+     * clip during the morph is a RenderNode outline, which a software View.draw ignores.
+     */
+    private static void saveWindow(android.app.Activity activity, String name) throws IOException {
+        System.setProperty("robolectric.pixelCopyRenderMode", "hardware");
+        try {
+            View decor = activity.getWindow().getDecorView();
+            Bitmap bitmap = Bitmap.createBitmap(decor.getWidth(), decor.getHeight(), Bitmap.Config.ARGB_8888);
+            int[] result = {-1};
+            android.view.PixelCopy.request(activity.getWindow(), bitmap, r -> result[0] = r,
+                    new android.os.Handler(android.os.Looper.getMainLooper()));
+            ShadowLooper.idleMainLooper();
+            if (result[0] != android.view.PixelCopy.SUCCESS) throw new IOException("PixelCopy failed: " + result[0]);
+            write(bitmap, name);
+        } finally {
+            System.clearProperty("robolectric.pixelCopyRenderMode");
+        }
     }
 
     private static void captureCheck(String name, String text, boolean noticeSeen) throws IOException {
@@ -224,6 +260,10 @@ public class ScreenshotTest {
         Canvas canvas = new Canvas(bitmap);
         canvas.drawColor(background);
         view.draw(canvas);
+        write(bitmap, name);
+    }
+
+    private static void write(Bitmap bitmap, String name) throws IOException {
         File dir = new File(System.getProperty("scout.screenshotDir", "build/screenshots"));
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("can't create " + dir);
         try (FileOutputStream out = new FileOutputStream(new File(dir, name + ".png"))) {

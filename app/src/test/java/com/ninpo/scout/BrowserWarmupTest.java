@@ -108,7 +108,7 @@ public class BrowserWarmupTest {
     public void homeFieldWarmsUpOnlyOnceSomethingCheckableIsTyped() throws Exception {
         installBrowser();
         ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
-        EditText input = controller.get().findViewById(R.id.input);
+        EditText input = ((com.google.android.material.search.SearchView) controller.get().findViewById(R.id.search_view)).getEditText();
 
         input.setText("see you at lunch");
         assertEquals(0, bindings());
