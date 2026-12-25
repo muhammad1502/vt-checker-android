@@ -100,6 +100,9 @@ dependencies {
     // Installs the startup profile (src/main/baseline-prof.txt plus the libraries' own) on
     // phones that get the APK from GitHub, where Google Play's cloud profiles never arrive.
     implementation(libs.profileinstaller)
+    // QR codes, scanned by Google Play services' own scanner screen: the app needs
+    // no camera permission and never sees the camera.
+    implementation(libs.code.scanner)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

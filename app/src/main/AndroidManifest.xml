@@ -6,6 +6,16 @@
       No permissions, including INTERNET: the app never connects to anything itself.
       Reports open in the user's browser.
     -->
+    <!--
+      The QR scanner library asks for these for its own usage logging. The scan runs
+      inside Google Play services, which has its own access, so the app drops them.
+    -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
 
     <!--
       Android 11+ hides other apps unless asked. These let the app find the default
@@ -70,10 +80,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- Shared text, or a shared file, which is checked by its fingerprint. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
+                <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
 

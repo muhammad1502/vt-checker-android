@@ -123,6 +123,7 @@ final class CheckFlow {
                                         Session session, Host host) {
         SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (prefs.getBoolean(KEY_NOTICE_SEEN, false)) {
+            History.add(activity, indicator);
             host.openReport(VirusTotal.searchUrl(indicator));
             return;
         }
@@ -134,6 +135,7 @@ final class CheckFlow {
                 .setPositiveButton(R.string.notice_continue, (dialog, which) -> {
                     accepted[0] = true;
                     prefs.edit().putBoolean(KEY_NOTICE_SEEN, true).apply();
+                    History.add(activity, indicator);
                     host.openReport(VirusTotal.searchUrl(indicator));
                 })
                 .setNegativeButton(R.string.cancel, null)

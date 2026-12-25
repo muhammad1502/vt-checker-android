@@ -1,3 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and lower. The only stored settings are whether the privacy notice was seen and the Appearance choice. -->
-<full-backup-content />
+<!-- Android 11 and lower. Settings are backed up; the history of checks never leaves the phone. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="history.xml" />
+</full-backup-content>

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12 and higher. The only stored settings are whether the privacy notice was seen and the Appearance choice. -->
+<!-- Android 12 and higher. Settings are backed up; the history of checks never leaves the phone. -->
 <data-extraction-rules>
-    <cloud-backup />
-    <device-transfer />
+    <cloud-backup>
+        <exclude domain="sharedpref" path="history.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="history.xml" />
+    </device-transfer>
 </data-extraction-rules>

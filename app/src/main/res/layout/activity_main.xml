@@ -83,6 +83,27 @@
                 style="@style/Scout.Text.SectionHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:text="@string/ways_title" />
+
+            <LinearLayout
+                android:id="@+id/ways"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <include
+                    android:id="@+id/row_file"
+                    layout="@layout/item_row" />
+
+                <include
+                    android:id="@+id/row_qr"
+                    layout="@layout/item_row" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Scout.Text.SectionHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:text="@string/howto_title" />
 
             <LinearLayout
@@ -153,6 +174,15 @@
                     android:paddingEnd="@dimen/row_padding_h"
                     android:paddingBottom="12dp"
                     android:text="@string/check_helper" />
+
+                <TextView
+                    android:id="@+id/recent_title"
+                    style="@style/Scout.Text.SectionHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/recent_title"
+                    android:visibility="gone" />
 
                 <LinearLayout
                     android:id="@+id/results"
@@ -245,6 +275,15 @@
                             android:paddingStart="@dimen/row_padding_h"
                             android:paddingEnd="@dimen/row_padding_h"
                             android:text="@string/privacy_body_2" />
+
+                        <TextView
+                            style="@style/Scout.Text.Body"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:paddingStart="@dimen/row_padding_h"
+                            android:paddingEnd="@dimen/row_padding_h"
+                            android:text="@string/privacy_body_3" />
 
                         <LinearLayout
                             android:id="@+id/privacy_rows"

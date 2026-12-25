@@ -33,7 +33,31 @@
     <string name="step_2_body">In the menu over the text, tap ⋮ (More) if Check on VirusTotal isn\'t showing yet.</string>
     <string name="step_3_title">Tap Check on VirusTotal</string>
     <string name="step_3_body">The VirusTotal report opens over the app you\'re in. Close it to get back to where you were.</string>
-    <string name="howto_share">You can also share a link to Check on VirusTotal from any app\'s Share menu, or long-press the Ninpo Scout icon and tap Check copied text.</string>
+    <string name="howto_share">You can also share a link or a file to Check on VirusTotal from any app\'s Share menu, or long-press the Ninpo Scout icon and tap Check copied text.</string>
+
+    <!-- Home: other things to check. -->
+    <string name="ways_title">More ways to check</string>
+    <string name="file_title">Check a file</string>
+    <string name="file_meta">Only its fingerprint is looked up. The file stays on your phone.</string>
+    <string name="qr_title">Scan a QR code</string>
+    <string name="qr_meta">See where it leads before you open it</string>
+    <string name="file_reading">Reading the file…</string>
+    <string name="file_unreadable">This file couldn\'t be read. Try saving it to your phone first.</string>
+    <string name="qr_unavailable">Couldn\'t open the QR scanner. It needs Google Play services.</string>
+    <string name="qr_nothing_title">Nothing to check in this QR code</string>
+    <string name="qr_nothing_body">It has no link, domain, IP address or file hash. It says:\n\n%1$s</string>
+
+    <!-- History of checks. -->
+    <string name="recent_title">Recent</string>
+    <string name="history_keep">Keep history</string>
+    <string name="history_clear">Clear history</string>
+    <string name="history_clear_body">Clear all your recent checks from this phone?</string>
+    <string name="history_clear_confirm">Clear</string>
+    <string name="history_remove">Remove from history</string>
+    <string name="history_remove_confirm">Remove</string>
+    <string name="history_off_title">Turn off history?</string>
+    <string name="history_off_body">Your recent checks will be cleared, and new checks won\'t be kept.</string>
+    <string name="history_off_confirm">Turn off</string>
 
     <string name="details_title">Details</string>
     <string name="types_title">What you can check</string>
@@ -48,11 +72,16 @@
     <string name="types_hashes_meta">MD5, SHA-1 and SHA-256</string>
     <string name="types_defanged">Defanged text</string>
     <string name="types_defanged_meta">Such as hxxp://example[.]com or 8.8.8[.]8</string>
+    <string name="types_files">Files</string>
+    <string name="types_files_meta">Shared or chosen files, by their SHA-256 fingerprint. VirusTotal knows a file if someone uploaded it before.</string>
+    <string name="types_qr">QR codes</string>
+    <string name="types_qr_meta">The link or text inside them</string>
 
     <string name="privacy_title">Privacy</string>
     <string name="privacy_summary">No account, no ads and no tracking</string>
     <string name="privacy_body_1">Ninpo Scout has no account, no ads and no tracking, and it can\'t connect to the internet itself. Your browser opens VirusTotal with only the link, domain, IP address or hash, never the rest of the text you selected.</string>
     <string name="privacy_body_2">VirusTotal scans what you check and shares it with the security community, so don\'t check private links, like password reset or shared document links.</string>
+    <string name="privacy_body_3">Recent checks are kept on this phone only and are never backed up. Clear them or turn them off in the menu. Files never leave your phone: only their fingerprint goes to VirusTotal.</string>
     <string name="privacy_link">Read VirusTotal\'s privacy notice</string>
 
     <string name="licenses">Open-source licenses</string>

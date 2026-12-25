@@ -41,6 +41,9 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.search.SearchBar;
 import com.google.android.material.search.SearchView;
+import com.google.mlkit.vision.barcode.common.Barcode;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -92,6 +95,18 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
     static final String ACTION_CHECK_CLIPBOARD = "com.ninpo.scout.action.CHECK_CLIPBOARD";
 
     private final CheckFlow.Session session = new CheckFlow.Session();
+    /** "Check a file": the system file picker, which needs no storage permission. */
+    private final ActivityResultLauncher<String[]> pickFile = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null) return;
+                FileHash.read(this, uri, hash -> {
+                    if (hash == null) {
+                        message(R.string.nothing_title, getString(R.string.file_unreadable));
+                    } else {
+                        start(findViewById(R.id.row_file), Collections.singletonList(hash));
+                    }
+                });
+            });
     private final ActivityResultLauncher<Intent> report = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> { });
 
@@ -143,11 +158,14 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
         toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.menu_theme) {
                 showThemeDialog();
+            } else if (item.getItemId() == R.id.menu_history) {
+                toggleHistory(item);
             } else if (item.getItemId() == R.id.menu_about) {
                 AboutSheet.show(getSupportFragmentManager());
             }
             return true;
         });
+        toolbar.getMenu().findItem(R.id.menu_history).setChecked(History.isEnabled(this));
 
         setUpSearch();
 
@@ -159,6 +177,13 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
         Rows.onClick(formats, v -> showPage(PAGE_FORMATS, true));
         Rows.onClick(privacy, v -> showPage(PAGE_PRIVACY, true));
         Rows.group(findViewById(R.id.details));
+        View file = Rows.set(findViewById(R.id.row_file), R.drawable.ic_file,
+                R.string.file_title, R.string.file_meta, R.drawable.ic_chevron);
+        View qr = Rows.set(findViewById(R.id.row_qr), R.drawable.ic_qr,
+                R.string.qr_title, R.string.qr_meta, R.drawable.ic_chevron);
+        Rows.onClick(file, v -> pickFile.launch(new String[] {"*/*"}));
+        Rows.onClick(qr, this::scanQr);
+        Rows.group(findViewById(R.id.ways));
         setUpPage();
 
         ThemeFade.play(findViewById(android.R.id.content));
@@ -192,11 +217,16 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
             return false;
         });
         searchView.inflateMenu(R.menu.search);
-        searchView.setOnMenuItemClickListener(item -> paste());
+        searchView.setOnMenuItemClickListener(item ->
+                item.getItemId() == R.id.menu_paste ? paste() : confirmClearHistory());
         searchBar.setOnMenuItemClickListener(item -> paste());
+        // The bar only offers Paste; Clear history belongs to the open search.
+        searchBar.getMenu().findItem(R.id.menu_clear_history).setVisible(false);
         // The bar keeps showing what was typed, so it is there when the search reopens.
         searchView.addTransitionListener((view, previous, state) -> {
             if (state == SearchView.TransitionState.HIDDEN) searchBar.setText(searchView.getText());
+            // A check made from another app may have added to the history since.
+            if (state == SearchView.TransitionState.SHOWING) updateResults();
         });
         updateResults();
     }
@@ -398,31 +428,124 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
         } else {
             setStatus(STATUS_FOUND, getResources().getQuantityString(R.plurals.check_found_many, found.size(), found.size()));
         }
-        showResults(found);
+        // With nothing typed, the list shows recent checks instead.
+        List<Indicator> recent = empty ? History.list(this) : Collections.emptyList();
+        boolean showingRecent = !recent.isEmpty();
+        findViewById(R.id.recent_title).setVisibility(showingRecent ? View.VISIBLE : View.GONE);
+        searchView.getToolbar().getMenu().findItem(R.id.menu_clear_history).setVisible(showingRecent);
+        showResults(showingRecent ? recent : found, showingRecent);
     }
 
-    /** One row per item found; rows that are new since the last keystroke rise in. */
-    private void showResults(List<Indicator> found) {
+    /** One row per item; rows that are new since the last keystroke rise in. */
+    private void showResults(List<Indicator> found, boolean recent) {
         List<String> values = new ArrayList<>();
-        for (Indicator item : found) values.add(item.value);
+        for (Indicator item : found) values.add((recent ? "recent " : "found ") + item.value);
         if (values.equals(shownResults)) return;
         results.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(this);
         for (Indicator item : found) {
             View row = inflater.inflate(R.layout.item_row, results, false);
             String label = getString(item.label());
-            View card = Rows.set(row, 0, item.value, label, R.drawable.ic_open_external);
+            View card = Rows.set(row, recent ? R.drawable.ic_history : 0, item.value, label,
+                    R.drawable.ic_open_external);
             TextView title = row.findViewById(R.id.row_title);
             title.setMaxLines(2);
             title.setEllipsize(TextUtils.TruncateAt.MIDDLE);
             title.setTextDirection(View.TEXT_DIRECTION_LTR);
             card.setContentDescription(getString(R.string.opens_in_browser, label + " " + item.value));
             Rows.onClick(card, v -> start(v, Collections.singletonList(item)));
+            if (recent) {
+                card.setOnLongClickListener(v -> {
+                    confirmRemove(item);
+                    return true;
+                });
+                ViewCompat.addAccessibilityAction(card, getString(R.string.history_remove), (v, args) -> {
+                    confirmRemove(item);
+                    return true;
+                });
+            }
             results.addView(row);
-            if (!shownResults.contains(item.value)) Springs.rise(row);
+            if (!shownResults.contains(values.get(results.getChildCount() - 1))) Springs.rise(row);
         }
         Rows.group(results);
         shownResults = values;
+    }
+
+    private void confirmRemove(Indicator item) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.history_remove)
+                .setMessage(item.value)
+                .setPositiveButton(R.string.history_remove_confirm, (d, w) -> {
+                    History.remove(this, item);
+                    updateResults();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private boolean confirmClearHistory() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.history_clear)
+                .setMessage(R.string.history_clear_body)
+                .setPositiveButton(R.string.history_clear_confirm, (d, w) -> {
+                    History.clear(this);
+                    updateResults();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+        return true;
+    }
+
+    /** "Keep history" in the menu. Turning it off forgets what was kept, so it asks first. */
+    private void toggleHistory(android.view.MenuItem item) {
+        if (!History.isEnabled(this)) {
+            History.setEnabled(this, true);
+            item.setChecked(true);
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.history_off_title)
+                .setMessage(R.string.history_off_body)
+                .setPositiveButton(R.string.history_off_confirm, (d, w) -> {
+                    History.setEnabled(this, false);
+                    item.setChecked(false);
+                    updateResults();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /**
+     * Scans with Google Play services' own scanner screen, so the app needs no
+     * camera permission and never sees the camera.
+     */
+    private void scanQr(View from) {
+        GmsBarcodeScannerOptions options = new GmsBarcodeScannerOptions.Builder()
+                .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                .enableAutoZoom()
+                .build();
+        GmsBarcodeScanning.getClient(this, options).startScan()
+                .addOnSuccessListener(code -> scanned(from, code.getRawValue()))
+                .addOnFailureListener(e -> message(0, getString(R.string.qr_unavailable)));
+    }
+
+    @VisibleForTesting
+    void scanned(View from, String raw) {
+        List<Indicator> found = IndicatorParser.parse(raw == null ? "" : raw);
+        if (found.isEmpty()) {
+            String shown = raw == null ? "" : raw.length() > 300 ? raw.substring(0, 300) + "…" : raw;
+            message(R.string.qr_nothing_title, getString(R.string.qr_nothing_body, shown));
+        } else {
+            start(from, found);
+        }
+    }
+
+    private void message(@StringRes int title, CharSequence body) {
+        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(this)
+                .setMessage(body)
+                .setPositiveButton(R.string.ok, null);
+        if (title != 0) dialog.setTitle(title);
+        dialog.show();
     }
 
     /** Says why nothing happened: red text, a shake and, on Android 11+, a "rejected" buzz. */

@@ -2,6 +2,7 @@ package com.ninpo.scout;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 
@@ -12,9 +13,11 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.IntentCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -46,6 +49,18 @@ public class CheckActivity extends AppCompatActivity implements CheckFlow.Host {
         }
 
         CharSequence text = selectedText(getIntent());
+        Uri file = sharedFile(getIntent());
+        if ((text == null || TextUtils.getTrimmedLength(text) == 0) && file != null) {
+            // A shared file: check its fingerprint. The file itself goes nowhere.
+            FileHash.read(this, file, hash -> {
+                if (hash == null) {
+                    explain(R.string.file_unreadable);
+                } else {
+                    CheckFlow.start(this, Collections.singletonList(hash), session, this);
+                }
+            });
+            return;
+        }
         if (TextUtils.isEmpty(text) || TextUtils.getTrimmedLength(text) == 0) {
             explain(R.string.nothing_empty_body);
             return;
@@ -95,6 +110,18 @@ public class CheckActivity extends AppCompatActivity implements CheckFlow.Host {
                 .setPositiveButton(R.string.ok, null)
                 .setOnDismissListener(d -> finish())
                 .show();
+    }
+
+    /** The file shared with this activity, or null. Never throws. */
+    @VisibleForTesting
+    @Nullable
+    static Uri sharedFile(@Nullable Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return null;
+        try {
+            return IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri.class);
+        } catch (RuntimeException e) {
+            return null; // Exported: any app can send a malformed extra.
+        }
     }
 
     /** The text this activity was asked to check, or null. Never throws. */

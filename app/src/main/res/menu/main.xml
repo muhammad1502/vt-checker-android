@@ -7,6 +7,11 @@
         android:title="@string/theme"
         app:showAsAction="never" />
     <item
+        android:id="@+id/menu_history"
+        android:checkable="true"
+        android:title="@string/history_keep"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menu_about"
         android:title="@string/about"
         app:showAsAction="never" />
