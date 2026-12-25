@@ -1,13 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The launcher icon as a rounded square, for the top of the home screen. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="64dp"
     android:height="64dp"
     android:viewportWidth="72"
     android:viewportHeight="72">
     <path
-        android:pathData="M16,0h40a16,16 0,0 1,16 16v40a16,16 0,0 1,-16 16h-40a16,16 0,0 1,-16 -16v-40a16,16 0,0 1,16 -16z"
-        android:fillColor="@color/ic_launcher_background" />
+        android:pathData="M16,0h40a16,16 0,0 1,16 16v40a16,16 0,0 1,-16 16h-40a16,16 0,0 1,-16 -16v-40a16,16 0,0 1,16 -16z">
+        <!-- The launcher icon's gradient (drawable/ic_launcher_background.xml). -->
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="72"
+                android:endY="72">
+                <item android:offset="0" android:color="#FF2929FD" />
+                <item android:offset="0.55" android:color="#FF0B1A70" />
+                <item android:offset="1" android:color="#FF000E29" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <group
         android:translateX="-18"
         android:translateY="-18">

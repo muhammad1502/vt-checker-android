@@ -1,24 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dark theme: Navy is the page and White the text. Tech Blue on Navy is only
+  2.6:1, too low for text, so Steel Blue is the accent here. Raised surfaces are
+  White over Navy at 7% and 12%.
+-->
 <resources>
-    <color name="bg">#000000</color>
-    <color name="panel_bg">#1C1C1E</color>
-    <color name="sheet_bg">#1C1C1E</color>
-    <color name="sheet_row">#2C2C2E</color>
-    <color name="dialog_bg">#2C2C2E</color>
-    <color name="text">#F5F5F7</color>
-    <color name="text_2">#A1A1A6</color>
-    <color name="link">#2997FF</color>
-    <color name="divider">#38383A</color>
-    <color name="fill_quiet">#3A3A3C</color>
-    <color name="field_stroke">#8E8E93</color>
-    <color name="focus">#2997FF</color>
-    <color name="on_focus">#000000</color>
+    <color name="bg">#000E29</color>
+    <color name="panel_bg">#121F38</color>
+    <color name="sheet_bg">#121F38</color>
+    <color name="sheet_row">#1F2B43</color>
+    <color name="dialog_bg">#1F2B43</color>
+    <color name="text">#FFFFFF</color>
+    <!-- Steel Blue at 72% on Navy. -->
+    <color name="text_2">#879FBD</color>
+    <color name="link">#BCD7F7</color>
+    <color name="divider">#29354B</color>
+    <color name="fill_quiet">#2F405C</color>
+    <color name="field_stroke">#677D9A</color>
+    <color name="focus">#BCD7F7</color>
+    <color name="on_focus">#000E29</color>
     <color name="error">#FF6961</color>
-    <color name="highlight">#552997FF</color>
-
-    <color name="btn_bg">#0071E3</color>
-    <color name="btn_text">#FFFFFF</color>
-    <color name="btn_ripple">#33FFFFFF</color>
-    <!-- The search bar once the top bar has lifted: apart from the bar, hint still 4.5:1. -->
+    <color name="highlight">#55BCD7F7</color>
     <color name="search_lifted">@color/dialog_bg</color>
 </resources>

@@ -61,7 +61,7 @@ VirusTotal redirects that to the right report (`/gui/url/…`, `/gui/domain/…`
 | `app/src/main/java/com/ninpo/scout/Appearance.java`, `ScoutApp.java` | The System default / Light / Dark setting, saved and re-applied at launch |
 | `app/src/main/res/values/colors.xml`, `values-night/colors.xml` | Light and dark color tokens |
 
-The screens are built from Material 3 components (large top app bar, search bar and search view, segmented list rows) laid out with Apple's grouped-list conventions and colors, in the system font. Springs use Apple's parameters (stiffness (2π/duration)², damping ratio 1 − bounce). `ContrastTest` checks WCAG 2.2 AA contrast for every text and surface pair in both themes.
+The screens are built from Material 3 components (large top app bar, search bar and search view, segmented list rows) laid out with Apple's grouped-list conventions, in the system font and Ninpo's palette: Tech Blue `#2929FD`, Navy Blue `#000E29`, Steel Blue `#BCD7F7` and White. The app icon uses Ninpo's Tech Blue to Navy gradient. Springs use Apple's parameters (stiffness (2π/duration)², damping ratio 1 − bounce). `ContrastTest` checks WCAG 2.2 AA contrast for every text and surface pair in both themes.
 
 ## Building
 

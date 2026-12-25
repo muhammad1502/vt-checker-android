@@ -44,10 +44,9 @@ public class ContrastTest {
             }
             assertRatio(context, R.color.field_stroke, surface, 3.0);
         }
-        // The filled button is only on the home page.
-        assertRatio(context, R.color.btn_bg, R.color.bg, 3.0);
-        assertRatio(context, R.color.btn_text, R.color.btn_bg, 4.5);
         assertRatio(context, R.color.on_focus, R.color.focus, 4.5);
+        // Step numbers on their circles.
+        assertRatio(context, R.color.text, R.color.fill_quiet, 4.5);
     }
 
     private static void assertRatio(Context context, @ColorRes int fg, @ColorRes int bg, double min) {

@@ -28,7 +28,7 @@ VT Checker is now **Ninpo Scout**, rebuilt from the ground up.
 
 ### Other
 - New app ID, `com.ninpo.scout`. If VT Checker 1.0 is installed, remove it after installing Ninpo Scout.
-- New app icon.
+- New app icon and colours, in Ninpo's palette.
 - Smaller app: the release build is about 1.7 MB, down from 5.2 MB, and starts faster with a baseline profile.
 
 ## 1.0 (2025-11-08)

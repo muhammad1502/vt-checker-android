@@ -1,36 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Light theme colour tokens. values-night/colors.xml holds the dark values under
-  the same names, so layouts never hardcode a colour. The page and row colours
-  are the grouped-list pair both iOS and Android settings screens use: rows on a
-  slightly darker page. Contrast is checked by ContrastTest (WCAG 2.2 AA).
+  Light theme colour tokens, from Ninpo's palette: Tech Blue #2929FD, Navy Blue
+  #000E29, Steel Blue #BCD7F7 and White. The in-between tints are mixes of those
+  four. values-night/colors.xml holds the dark values under the same names, so
+  layouts never hardcode a colour. Rows sit on a slightly darker page, the
+  grouped-list pattern. Contrast is checked by ContrastTest (WCAG 2.2 AA).
 -->
 <resources>
-    <!-- The page behind grouped rows. -->
-    <color name="bg">#F2F2F7</color>
-    <!-- Rows, the text field and the top bar once content scrolls under it. -->
+    <!-- The page behind grouped rows: Steel Blue at 25% on White. -->
+    <color name="bg">#EEF5FD</color>
+    <!-- Rows, the search bar and the top bar once content scrolls under it. -->
     <color name="panel_bg">#FFFFFF</color>
     <!-- Sheets and dialogs float over the page, so in dark mode they are lighter. -->
-    <color name="sheet_bg">#F2F2F7</color>
+    <color name="sheet_bg">#EEF5FD</color>
     <color name="sheet_row">#FFFFFF</color>
     <color name="dialog_bg">#FFFFFF</color>
-    <color name="text">#1D1D1F</color>
-    <color name="text_2">#6E6E73</color>
-    <color name="link">#0066CC</color>
-    <color name="divider">#D2D2D7</color>
-    <color name="fill_quiet">#E5E5EA</color>
-    <!-- Field outlines need 3:1 against the row colour, which the divider grey doesn't reach. -->
-    <color name="field_stroke">#86868B</color>
-    <!-- Focus, selection and dialog buttons; the button's #0071E3 is too light for small text on the page. -->
-    <color name="focus">#0066CC</color>
+    <!-- Navy, and Navy at 66% on White. -->
+    <color name="text">#000E29</color>
+    <color name="text_2">#576072</color>
+    <color name="link">#2929FD</color>
+    <color name="divider">#DEE0E3</color>
+    <!-- Step-number circles. -->
+    <color name="fill_quiet">#BCD7F7</color>
+    <!-- Outlines need 3:1 against the row colour, which the divider doesn't reach. -->
+    <color name="field_stroke">#737A89</color>
+    <!-- Focus, selection and dialog buttons. -->
+    <color name="focus">#2929FD</color>
     <color name="on_focus">#FFFFFF</color>
     <color name="error">#D70015</color>
-    <color name="highlight">#330071E3</color>
-
-    <!-- The filled button: the same blue with white text in both modes, as on iOS. -->
-    <color name="btn_bg">#0071E3</color>
-    <color name="btn_text">#FFFFFF</color>
-    <color name="btn_ripple">#33FFFFFF</color>
+    <color name="highlight">#332929FD</color>
     <!-- The search bar once the top bar has lifted: apart from the bar, hint still 4.5:1. -->
     <color name="search_lifted">@color/bg</color>
 </resources>
