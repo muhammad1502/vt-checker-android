@@ -77,6 +77,9 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
             {R.string.types_ips, R.string.types_ips_meta},
             {R.string.types_hashes, R.string.types_hashes_meta},
             {R.string.types_defanged, R.string.types_defanged_meta},
+            {R.string.types_files, R.string.types_files_meta},
+            {R.string.types_qr, R.string.types_qr_meta},
+            {R.string.flags_title, R.string.types_flags_meta},
     };
 
     /** What the line over the results is saying; a change of meaning animates it. */
@@ -93,6 +96,8 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
 
     /** Sent by the "Check copied text" launcher shortcut (res/xml/shortcuts.xml). */
     static final String ACTION_CHECK_CLIPBOARD = "com.ninpo.scout.action.CHECK_CLIPBOARD";
+    static final String ACTION_SCAN_QR = "com.ninpo.scout.action.SCAN_QR";
+    static final String ACTION_CHECK_FILE = "com.ninpo.scout.action.CHECK_FILE";
 
     private final CheckFlow.Session session = new CheckFlow.Session();
     /** "Check a file": the system file picker, which needs no storage permission. */
@@ -194,6 +199,7 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
         }
         checkClipboardOnFocus = savedInstanceState == null
                 && ACTION_CHECK_CLIPBOARD.equals(getIntent().getAction());
+        if (savedInstanceState == null) openShortcut(getIntent());
     }
 
     private void setUpSearch() {
@@ -249,6 +255,7 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
     protected void onNewIntent(@NonNull Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        openShortcut(intent);
         if (ACTION_CHECK_CLIPBOARD.equals(intent.getAction())) {
             checkClipboardOnFocus = true;
             if (hasWindowFocus()) onWindowFocusChanged(true);
@@ -359,6 +366,15 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
         return morph;
     }
 
+    /** The app icon's "Scan QR" and "Check file" shortcuts. */
+    private void openShortcut(Intent intent) {
+        if (ACTION_SCAN_QR.equals(intent.getAction())) {
+            scanQr(findViewById(R.id.row_qr));
+        } else if (ACTION_CHECK_FILE.equals(intent.getAction())) {
+            pickFile.launch(new String[] {"*/*"});
+        }
+    }
+
     /** "System default", "Light" or "Dark": radio buttons in a dialog, the Android pattern. */
     private void showThemeDialog() {
         CharSequence[] labels = new CharSequence[Appearance.MODES.length];
@@ -446,13 +462,19 @@ public class MainActivity extends AppCompatActivity implements CheckFlow.Host {
         for (Indicator item : found) {
             View row = inflater.inflate(R.layout.item_row, results, false);
             String label = getString(item.label());
-            View card = Rows.set(row, recent ? R.drawable.ic_history : 0, item.value, label,
+            List<String> flags = LinkFlags.of(this, item);
+            String meta = flags.isEmpty() ? label
+                    : label + " · " + getResources().getQuantityString(R.plurals.flags_count, flags.size(), flags.size());
+            View card = Rows.set(row, recent ? R.drawable.ic_history : 0, item.value, meta,
                     R.drawable.ic_open_external);
+            if (!flags.isEmpty()) {
+                ((TextView) row.findViewById(R.id.row_meta)).setTextColor(ContextCompat.getColor(this, R.color.error));
+            }
             TextView title = row.findViewById(R.id.row_title);
             title.setMaxLines(2);
             title.setEllipsize(TextUtils.TruncateAt.MIDDLE);
             title.setTextDirection(View.TEXT_DIRECTION_LTR);
-            card.setContentDescription(getString(R.string.opens_in_browser, label + " " + item.value));
+            card.setContentDescription(getString(R.string.opens_in_browser, meta + " " + item.value));
             Rows.onClick(card, v -> start(v, Collections.singletonList(item)));
             if (recent) {
                 card.setOnLongClickListener(v -> {

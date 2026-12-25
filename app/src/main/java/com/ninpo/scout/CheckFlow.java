@@ -119,8 +119,39 @@ final class CheckFlow {
                 .show();
     }
 
+    /**
+     * Shows any warning signs first. Checking stays one tap away: the signs are
+     * hints, and the VirusTotal report is what answers the question.
+     */
     private static void confirmThenOpen(AppCompatActivity activity, Indicator indicator,
                                         Session session, Host host) {
+        List<String> flags = LinkFlags.of(activity, indicator);
+        if (flags.isEmpty()) {
+            noticeThenOpen(activity, indicator, session, host);
+            return;
+        }
+        boolean[] going = {false};
+        session.warmUp(activity);
+        StringBuilder body = new StringBuilder(indicator.value).append("\n");
+        for (String flag : flags) body.append("\n• ").append(flag);
+        body.append("\n\n").append(activity.getString(R.string.flags_note));
+        session.dialog = new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.flags_title)
+                .setIcon(R.drawable.ic_warning)
+                .setMessage(body)
+                .setPositiveButton(R.string.flags_check, (dialog, which) -> {
+                    going[0] = true;
+                    noticeThenOpen(activity, indicator, session, host);
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .setOnDismissListener(dialog -> {
+                    if (!going[0]) host.cancelled();
+                })
+                .show();
+    }
+
+    private static void noticeThenOpen(AppCompatActivity activity, Indicator indicator,
+                                       Session session, Host host) {
         SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (prefs.getBoolean(KEY_NOTICE_SEEN, false)) {
             History.add(activity, indicator);

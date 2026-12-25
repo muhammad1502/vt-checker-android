@@ -183,6 +183,17 @@ public class ScreenshotTest {
     }
 
     @Test
+    public void warningSigns() throws IOException {
+        captureCheck("dialog-warning-light", "Your parcel is held: https://usps.com-redelivery.top/track", true);
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    public void warningSignsDark() throws IOException {
+        captureCheck("dialog-warning-dark", "https://www.bank.com@xn--pypal-4ve.com/login", true);
+    }
+
+    @Test
     public void nothingFound() throws IOException {
         captureCheck("dialog-nothing-light", "see you at lunch", true);
     }

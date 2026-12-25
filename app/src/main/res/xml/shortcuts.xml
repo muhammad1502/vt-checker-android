@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Long-press the app icon: "Check copied text". Handled in MainActivity. -->
+<!-- Long-press the app icon: check copied text, scan a QR code or check a file. Handled in MainActivity. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:enabled="true"
@@ -9,6 +9,28 @@
         android:shortcutShortLabel="@string/shortcut_clipboard_short">
         <intent
             android:action="com.ninpo.scout.action.CHECK_CLIPBOARD"
+            android:targetClass="com.ninpo.scout.MainActivity"
+            android:targetPackage="com.ninpo.scout" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_qr"
+        android:shortcutId="scan_qr"
+        android:shortcutLongLabel="@string/qr_title"
+        android:shortcutShortLabel="@string/shortcut_qr_short">
+        <intent
+            android:action="com.ninpo.scout.action.SCAN_QR"
+            android:targetClass="com.ninpo.scout.MainActivity"
+            android:targetPackage="com.ninpo.scout" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_file"
+        android:shortcutId="check_file"
+        android:shortcutLongLabel="@string/file_title"
+        android:shortcutShortLabel="@string/shortcut_file_short">
+        <intent
+            android:action="com.ninpo.scout.action.CHECK_FILE"
             android:targetClass="com.ninpo.scout.MainActivity"
             android:targetPackage="com.ninpo.scout" />
     </shortcut>

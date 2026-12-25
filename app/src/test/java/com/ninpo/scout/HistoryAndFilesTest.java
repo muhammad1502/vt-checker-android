@@ -123,6 +123,11 @@ public class HistoryAndFilesTest {
         ShadowLooper.idleMainLooper();
         assertNull(shadowOf(activity).getNextStartedActivityForResult());
         activity.scanned(activity.findViewById(R.id.row_qr), "https://pay-toll.example.top/x");
+        // The .top ending is a warning sign, so the warning comes first.
+        androidx.appcompat.app.AlertDialog warning =
+                (androidx.appcompat.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        warning.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+        ShadowLooper.idleMainLooper();
         Intent next = shadowOf(activity).getNextStartedActivityForResult().intent;
         assertTrue(next.getDataString().startsWith("https://www.virustotal.com/gui/search?query=https"));
         assertEquals(Collections.singletonList("https://pay-toll.example.top/x"),

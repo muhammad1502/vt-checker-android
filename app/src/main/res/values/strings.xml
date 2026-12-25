@@ -25,6 +25,8 @@
     <string name="clipboard_sensitive">The copied text is marked as private, so it wasn\'t pasted.</string>
     <string name="shortcut_clipboard_short">Clipboard</string>
     <string name="shortcut_clipboard_long">Check copied text</string>
+    <string name="shortcut_qr_short">Scan QR</string>
+    <string name="shortcut_file_short">Check file</string>
 
     <string name="howto_title">Use it in any app</string>
     <string name="step_1_title">Select the text</string>
@@ -76,6 +78,7 @@
     <string name="types_files_meta">Shared or chosen files, by their SHA-256 fingerprint. VirusTotal knows a file if someone uploaded it before.</string>
     <string name="types_qr">QR codes</string>
     <string name="types_qr_meta">The link or text inside them</string>
+    <string name="types_flags_meta">Look-alike letters, brand names on other sites, hidden addresses and shortened links, spotted on your phone before you check</string>
 
     <string name="privacy_title">Privacy</string>
     <string name="privacy_summary">No account, no ads and no tracking</string>
@@ -108,4 +111,19 @@
     <string name="close">Close</string>
     <string name="no_browser">No web browser found. Install one to see VirusTotal reports.</string>
     <string name="opens_in_browser">%1$s, opens in your browser</string>
+
+    <!-- Warning signs, found on the phone before anything is checked. -->
+    <string name="flags_title">Warning signs</string>
+    <plurals name="flags_count">
+        <item quantity="one">%d warning sign</item>
+        <item quantity="other">%d warning signs</item>
+    </plurals>
+    <string name="flags_note">These are found on your phone and are only hints. The VirusTotal report is the check.</string>
+    <string name="flags_check">Check on VirusTotal</string>
+    <string name="flag_userinfo">Hides its real address: everything before the @ is ignored, and it goes to %1$s.</string>
+    <string name="flag_ip_link">Goes to a bare IP address instead of a website name.</string>
+    <string name="flag_lookalike">Uses letters from other alphabets that can look like ordinary ones. It reads as %1$s.</string>
+    <string name="flag_shortener">A shortened link: the real address is hidden until you open it.</string>
+    <string name="flag_brand">Mentions %1$s, but the site is %2$s, which isn\'t theirs.</string>
+    <string name="flag_tld">Ends in %1$s, an ending scammers use a lot. Many honest sites use it too.</string>
 </resources>

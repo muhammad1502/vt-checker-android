@@ -105,6 +105,14 @@ public class MainActivityTest {
     }
 
     @Test
+    public void checkFileShortcutOpensTheSystemFilePicker() {
+        Intent shortcut = new Intent(MainActivity.ACTION_CHECK_FILE)
+                .setClass(ApplicationProvider.getApplicationContext(), MainActivity.class);
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class, shortcut).setup().get();
+        assertEquals(Intent.ACTION_OPEN_DOCUMENT, shadowOf(activity).getNextStartedActivityForResult().intent.getAction());
+    }
+
+    @Test
     public void shortcutChecksCopiedText() {
         noticeSeen();
         copy(ClipData.newPlainText("copied", "Suspicious sender: billing@paypa1-support.com"));
@@ -206,7 +214,7 @@ public class MainActivityTest {
         View card = activity.findViewById(R.id.row_formats).findViewById(R.id.row_card);
         View page = openRow(activity, R.id.row_formats);
         LinearLayout types = page.findViewById(R.id.types);
-        assertEquals(5, types.getChildCount());
+        assertEquals(8, types.getChildCount());
         assertEquals(View.GONE, page.findViewById(R.id.privacy_section).getVisibility());
         assertEquals("the row is inside the page while it is open", View.INVISIBLE, card.getVisibility());
 

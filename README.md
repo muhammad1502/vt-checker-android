@@ -17,6 +17,11 @@ Get the latest APK from the [Releases page](../../releases) and open it on your 
 - **Works from any app.** Long-press text, open the selection menu (⋮ on many phones), tap Check on VirusTotal. Sharing a link to the app works too, and so does long-pressing the app icon and tapping **Check copied text**.
 - **Report over the app you're in.** In Chrome 107 and later the VirusTotal report opens as a resizable sheet with the app still visible above it; other browsers show it full screen. Closing it returns to where you were.
 - **Finds what to check in messy text.** A sentence, a log line or an email header is fine: the app picks out links, domains, IPv4 and IPv6 addresses and MD5, SHA-1 and SHA-256 hashes. When there are several it asks which one; when there are none it says so instead of opening an empty search.
+- **Warning signs before you check.** The app looks at a link on the phone and points out the tricks scam texts use: a brand name on someone else's site (`paypal.com.account-verify.top`), letters from other alphabets that look like ordinary ones, a hidden address after an `@`, a bare IP address, a shortened link, and endings scammers use a lot. They are hints; the VirusTotal report is the check.
+- **Check a file.** Choose a file, or share one to the app, and it looks up the file's SHA-256 fingerprint. The file itself never leaves the phone. VirusTotal knows a file if someone has uploaded it before.
+- **Scan a QR code.** Google Play services' scanner reads the code, and the app checks the link inside before you open it. The app has no camera permission; the scanner screen belongs to Play services.
+- **Recent checks.** Open the search with nothing typed to see and recheck your last 20 checks. They stay on the phone, are never backed up, and can be removed one by one (long-press), cleared, or turned off with Keep history in the menu.
+- **Shortcuts and a Quick Settings tile.** Long-press the app icon for Check copied text, Scan QR and Check file, or add the Check copied text tile to Quick Settings.
 - **Reads defanged text.** `hxxps://evil[.]example[.]com`, `8.8.8[.]8` and `user[at]evil[.]com` are cleaned up before checking.
 - **Search on the home screen.** The search bar opens into a full-screen search; paste or type, and each item found is listed, cleaned up, as a row to tap. The keyboard's Go key checks too. Clipboard text that a password manager marks as private is never pasted.
 - **Opens reports sooner when it can.** While you're choosing from the list, reading the first-check notice or typing in the search, the app starts your browser in the background (Custom Tabs warm-up, which Chrome says can save up to 700 ms). It never pre-loads the VirusTotal page, because that would send the item before you tap.
@@ -26,12 +31,15 @@ Get the latest APK from the [Releases page](../../releases) and open it on your 
 
 <p>
   <img src="docs/screenshots/choose-what-to-check.png" width="300" alt="Dialog listing a link, an IP address and a file hash to choose from">
+  <img src="docs/screenshots/warning-signs.png" width="300" alt="Warning signs for a link that mentions USPS on another site and ends in .top">
   <img src="docs/screenshots/what-you-can-check.png" width="240" alt="The What you can check page listing links, domains, IP addresses, file hashes and defanged text">
 </p>
 
 ## Privacy
 
 The app has no account, no ads, no analytics and no permissions, including no internet permission. It opens VirusTotal's website in the user's browser (as a Custom Tab), sending only the item it found, never the rest of the selected text. To do that it looks up which browser is installed; that stays on the phone. Before the first check it explains that VirusTotal scans what it is asked about and shares it with the security community, as VirusTotal's [documentation](https://docs.virustotal.com/docs/searching) states.
+
+Files are read on the phone to work out their SHA-256 fingerprint; only that fingerprint goes to VirusTotal. Recent checks are stored in the app's private storage and left out of Android backups and device transfers. The QR scanner is Google Play services' own screen, so Google's terms for Play services apply to it; the scanner library's network permissions are removed from the app, which still cannot connect to anything itself.
 
 ## How the VirusTotal link works
 

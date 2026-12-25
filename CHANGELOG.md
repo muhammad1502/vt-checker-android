@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0 (2026-12-24)
+## 2.0 (2026-12-25)
 
 VT Checker is now **Ninpo Scout**, rebuilt from the ground up.
 
@@ -13,6 +13,11 @@ VT Checker is now **Ninpo Scout**, rebuilt from the ground up.
 - Search on the home screen: it lists each link, domain, IP address or hash it finds as you type, cleaned up, and you tap the one to check.
 - **Theme** setting in the menu: System default, Light or Dark.
 - Native Android design: a large title that shrinks as you scroll, grouped lists and the phone's own font, in matched light and dark themes, with large-text support and TalkBack labels.
+- **Warning signs** before a check: a brand name on another site, look-alike letters from other alphabets, a hidden address after an `@`, a bare IP address, a shortened link, or an ending scammers use a lot. Found on the phone, as hints.
+- **Check a file**: choose or share a file, and its SHA-256 fingerprint is looked up. The file stays on the phone.
+- **Scan a QR code** with Google Play services' scanner, with no camera permission.
+- **Recent checks**: your last 20, kept on the phone only and never backed up. Remove one, clear them, or turn history off.
+- App icon shortcuts for Scan QR and Check file, and a Quick Settings tile for Check copied text.
 - Motion that starts where you tap: the search bar grows into the search, and rows grow into their pages and shrink back on Back. It runs on springs, so it can be reversed halfway, and follows the back gesture.
 
 ### Fixed
@@ -29,7 +34,7 @@ VT Checker is now **Ninpo Scout**, rebuilt from the ground up.
 ### Other
 - New app ID, `com.ninpo.scout`. If VT Checker 1.0 is installed, remove it after installing Ninpo Scout.
 - New app icon and colours, in Ninpo's palette.
-- Smaller app: the release build is about 1.7 MB, down from 5.2 MB, and starts faster with a baseline profile.
+- Smaller app: the release build is about 1.9 MB, down from 5.2 MB, and starts faster with a baseline profile.
 
 ## 1.0 (2025-11-08)
 
